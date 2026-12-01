@@ -16,7 +16,7 @@ Initial coverage includes the complete first session of the 45th Parliament thro
 
 Edit `config/coverage.json` to append an official session such as `44-1`; retain earlier sessions. Increase `recheck_recent` to reread a larger correction window, or set it above the number of divisions in a session for a full recheck. The collector also refetches changed division headers and all new divisions. It validates each roll call before replacing saved data and fails if a previously saved division goes missing from an index. Git history retains earlier captures. Visitors can search the entire snapshot without editing configuration.
 
-For a crawlable saved record, add an entry under `examples` with a unique lowercase slug, title, session and either an official numeric `member` ID or a `bill` code. Saved pages use the same captured records as search. Register the canonical route with the CoolCode hub sitemap when publishing a new example.
+For a crawlable saved record, add an entry under `examples` with a unique lowercase slug, title, session and either an official numeric `member` ID or a `bill` code. Saved pages use the same captured records as search. To feature the example in the hub, add its title and existing results path to the use_cases list in tool.json, then synchronize the hub catalogue. The child sitemap includes every generated example.
 
 Run the following from the repository root.
 

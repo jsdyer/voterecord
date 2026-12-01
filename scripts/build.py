@@ -19,7 +19,7 @@ SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 def metadata(root=ROOT):
     tool = json.loads((root / "tool.json").read_text(encoding="utf-8"))
     required = {"id", "title", "description", "category", "tags", "icon", "url", "source", "hosting", "access", "data_info"}
-    if not isinstance(tool, dict) or set(tool) != required:
+    if not isinstance(tool, dict) or not required <= set(tool) <= required | {"result_directory", "use_cases"}:
         raise ValueError("tool.json has missing or unknown fields")
     for key in required - {"tags", "data_info"}:
         if not isinstance(tool[key], str) or not tool[key].strip():
@@ -106,7 +106,13 @@ def build(root=ROOT):
             (directory / "index.html").write_text(render_page(record_html(spec, data, status), preset, "../../"), encoding="utf-8")
             urls.append(preset["url"])
             links.append(f'<a href="./results/{slug}/">{escape(spec["title"])}</a>')
-        directory_tool = dict(tool, title="Saved House of Commons voting records", url=result_path,
+        directory = tool["result_directory"]
+        if directory["path"] != "results/":
+            raise ValueError("The result-directory manifest path must match the published route")
+        case_paths = [tool["url"] + case["path"] for case in tool["use_cases"]]
+        if not set(case_paths) <= set(urls[1:]) or len(set(case_paths)) != len(case_paths):
+            raise ValueError("Each featured use case must link to one distinct published result page")
+        directory_tool = dict(tool, title=directory["title"], url=result_path,
                               description="Browse Canadian MPs’ published voting records and bill-by-bill division totals, with links to the original House decisions.")
         (result_dir / "index.html").write_text(render_page(directory_html(common, data, status), directory_tool, "../"), encoding="utf-8")
         sitemap = ElementTree.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")

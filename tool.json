@@ -19,6 +19,40 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Recorded divisions and participant votes from the House of Commons, checked daily."
-  }
+    "detail": "Recorded divisions and participant votes from the House of Commons, checked daily.",
+    "cadence": "Daily",
+    "probes": [
+      {
+        "url": "https://coolcode.ca/voterecord/data/status.json",
+        "label": "House of Commons votes checked",
+        "path": [
+          "checked_at"
+        ],
+        "count_at": {
+          "path": [
+            "vote_count"
+          ],
+          "unit": "recorded divisions"
+        }
+      }
+    ]
+  },
+  "result_directory": {
+    "path": "results/",
+    "title": "Saved House of Commons voting records"
+  },
+  "use_cases": [
+    {
+      "title": "How MPs voted on Bill C-5, the One Canadian Economy Act",
+      "path": "results/bill-c5-building-canada-act-votes/"
+    },
+    {
+      "title": "How Halifax West MP Lena Metlege Diab voted",
+      "path": "results/halifax-west-mp-votes/"
+    },
+    {
+      "title": "How Halifax MP Shannon Miedema voted",
+      "path": "results/halifax-mp-votes/"
+    }
+  ]
 }
