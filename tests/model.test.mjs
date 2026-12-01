@@ -1,21 +1,21 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { cleanLines } from '../web/model.mjs';
-test('trims, removes blanks and preserves first-seen order', () => {
-  assert.deepEqual(cleanLines('  Halifax\nLangley\nHalifax\n\nVancouver  '), {
-    text: 'Halifax\nLangley\nVancouver', count: 3, removed: 1,
-  });
+import assert from "node:assert/strict";
+import test from "node:test";
+import {decision, matches, memberProfiles, members, source} from "../web/model.mjs";
+const profiles=[[9,"René Exemple","Québec","Quebec","A"],[9,"René Exemple","Québec","Quebec","B"],[11,"A. Other","Halifax West","Nova Scotia","C"]];
+const votes=[
+  {session:"45-1",number:54,date:"2026-01-22",subject:"An amendment to Bill C-5",bill:"C-5",roll:[[1],[2],[1]]},
+  {session:"45-1",number:58,date:"2026-02-03",subject:"Étude du budget",bill:"",roll:[[],[2],[]]}
+];
+test("join by person ID retains historical caucus variants and simultaneous pairing",()=>{
+  const ids=memberProfiles(profiles,9);
+  assert.deepEqual([...ids],[0,1]); assert.equal(decision(votes[0],ids),"Yea + Paired");
+  assert.equal(members(profiles).length,2);
+  assert.equal(decision(votes[1],ids),"");
+  assert.deepEqual(matches(votes,"",ids,false),[votes[0]]);
+  assert.deepEqual(matches(votes,"",ids,true),votes);
 });
-test('supports Windows and old Mac line endings', () => {
-  assert.equal(cleanLines('a\r\nb\ra').text, 'a\nb');
+test("search accents, bill, motion and newly supplied division",()=>{
+  assert.deepEqual(matches(votes,"ETUDE",null,false),[votes[1]]);
+  assert.deepEqual(matches(votes,"C‑5 2026",null,false),[votes[0]]);
+  assert.equal(source(votes[1]),"https://www.ourcommons.ca/members/en/votes/45/1/58");
 });
-test('empty text and whitespace produce an empty result', () => {
-  assert.deepEqual(cleanLines(' \n\t'), { text: '', count: 0, removed: 0 });
-});
-test('preserves case and Unicode', () => {
-  assert.equal(cleanLines('Québec\nquébec\n東京\nQuébec').text, 'Québec\nquébec\n東京');
-});
-test('treats markup as ordinary text', () => {
-  assert.equal(cleanLines('<script>alert(1)</script>\n<script>alert(1)</script>').text, '<script>alert(1)</script>');
-});
-test('rejects non-text input', () => { assert.throws(() => cleanLines(null), TypeError); });

@@ -6,9 +6,11 @@ from pathlib import Path
 import re
 import shutil
 import tempfile
+from xml.etree import ElementTree
 from urllib.parse import urlsplit
 
 from search_metadata import add_search_metadata
+from records import directory_html, entry, example, record_html, snapshot_line
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -42,30 +44,7 @@ def metadata(root=ROOT):
     return tool
 
 
-def read_common_pages(root):
-    directory = root / "common-pages"
-    path = directory / "manifest.json"
-    if not path.exists():
-        return []
-    if directory.is_symlink() or path.is_symlink():
-        raise ValueError("Common-use definitions must not be symlinks")
-    entries = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(entries, list):
-        raise ValueError("Expected a list of common-use pages")
-    seen = set()
-    for entry in entries:
-        if not isinstance(entry, dict) or set(entry) != {"slug", "title", "description"}:
-            raise ValueError("Each common-use page needs a slug, title and description")
-        if not all(isinstance(v, str) and v.strip() for v in entry.values()):
-            raise ValueError("Empty or invalid common-use page field")
-        slug = entry["slug"]
-        if not SLUG.fullmatch(slug) or slug in seen:
-            raise ValueError("Common-use slugs must be safe, unique directory names")
-        seen.add(slug)
-    return entries
-
-
-def render_page(page, tool, asset_prefix):
+def render_page(page, tool, asset_prefix, datasets=()):
     page = page.replace("{{ASSET_PREFIX}}", asset_prefix)
     for token, key in {"TITLE": "title", "DESCRIPTION": "description", "TOOL_ID": "id", "SOURCE_URL": "source"}.items():
         placeholder = "{{" + token + "}}"
@@ -89,7 +68,7 @@ def render_page(page, tool, asset_prefix):
         page = page.replace(placeholder, markup if on_coolcode else "")
     if re.search(r"\{\{[A-Z_]+\}\}", page):
         raise ValueError("Unresolved template placeholder in web/index.html")
-    return add_search_metadata(page, tool)
+    return add_search_metadata(page, tool, category="ReferenceApplication", datasets=datasets)
 
 
 def build(root=ROOT):
@@ -105,25 +84,50 @@ def build(root=ROOT):
         shutil.copytree(web, stage)
         index = stage / "index.html"
         page = index.read_text(encoding="utf-8")
-        common = read_common_pages(root)
-        links = ' · '.join(f'<a href="./{entry["slug"]}/">{escape(entry["title"])}</a>' for entry in common)
-        marker = "<!-- common-use-links -->"
-        if common and marker not in page:
-            raise ValueError("Add the common-use-links marker to the main page")
-        page = page.replace(marker, f'<nav aria-label="Common uses">{links}</nav>' if common else "")
-        index.write_text(render_page(page, tool, "./"), encoding="utf-8")
-        for entry in common:
-            directory = stage / entry["slug"]
-            if directory.exists():
-                raise ValueError(f"Common-use route collides with web content: {entry['slug']}")
+        data = json.loads((web / "data/divisions.json").read_text())
+        status = json.loads((web / "data/status.json").read_text())
+        common = json.loads((root / "config/coverage.json").read_text())["examples"]
+        if len(data["votes"]) != status["vote_count"] or not data["votes"]:
+            raise ValueError("Invalid snapshot count")
+        result_dir = stage / "results"
+        result_dir.mkdir()
+        links = []
+        result_path = tool["url"] + "results/"
+        urls = [result_path]
+        for spec in common:
+            slug = spec["slug"]
+            if not SLUG.fullmatch(slug):
+                raise ValueError("Invalid example slug")
+            directory = result_dir / slug
             directory.mkdir()
-            definition = root / "common-pages" / (entry["slug"] + ".html")
-            if definition.is_symlink():
-                raise ValueError("Common-use HTML must not be a symlink")
-            preset = dict(tool, title=entry["title"], description=entry["description"],
-                          url=f'{tool["url"]}{entry["slug"]}/')
-            body = render_page(definition.read_text(encoding="utf-8"), preset, "../")
-            (directory / "index.html").write_text(body, encoding="utf-8")
+            description, _, _ = example(spec, data)
+            preset = dict(tool, title=spec["title"], description=description,
+                          url=f'{result_path}{slug}/')
+            (directory / "index.html").write_text(render_page(record_html(spec, data, status), preset, "../../"), encoding="utf-8")
+            urls.append(preset["url"])
+            links.append(f'<a href="./results/{slug}/">{escape(spec["title"])}</a>')
+        directory_tool = dict(tool, title="Saved House of Commons voting records", url=result_path,
+                              description="Browse Canadian MPs’ published voting records and bill-by-bill division totals, with links to the original House decisions.")
+        (result_dir / "index.html").write_text(render_page(directory_html(common, data, status), directory_tool, "../"), encoding="utf-8")
+        sitemap = ElementTree.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+        for relative in urls:
+            item = ElementTree.SubElement(sitemap,"url")
+            ElementTree.SubElement(item,"loc").text = "https://coolcode.ca" + relative
+        ElementTree.ElementTree(sitemap).write(stage / "sitemap.xml", encoding="utf-8", xml_declaration=True)
+        links.append('<a href="./results/">Browse saved voting records</a>')
+        page = page.replace("<!-- common-use-links -->", '<nav aria-label="Saved voting records">' + "".join(links) + "</nav>")
+        page = page.replace("<!-- coverage -->", snapshot_line(data,status))
+        page = page.replace("<!-- recent -->", "".join(entry(v) for v in data["votes"][:4]))
+        dataset = {
+            "@type": "Dataset", "@id": "https://coolcode.ca/voterecord/#recorded-divisions",
+            "name": "Canadian House of Commons recorded divisions and participant votes",
+            "description": tool["data_info"]["detail"],
+            "creator": {"@type":"Organization", "name":"House of Commons of Canada", "url":"https://www.ourcommons.ca/"},
+            "license": "https://www.ourcommons.ca/en/important-notices",
+            "isBasedOn": "https://www.ourcommons.ca/members/en/votes",
+            "temporalCoverage": data["votes"][-1]["date"] + "/" + data["votes"][0]["date"],
+        }
+        index.write_text(render_page(page, tool, "./", [dataset]), encoding="utf-8")
         (stage / ".nojekyll").touch()
         if output.exists():
             shutil.rmtree(output)

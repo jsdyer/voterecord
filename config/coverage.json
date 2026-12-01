@@ -1,0 +1,9 @@
+{
+  "sessions": ["45-1"],
+  "recheck_recent": 5,
+  "examples": [
+    {"slug": "bill-c5-building-canada-act-votes", "title": "How MPs voted on Bill C-5, the One Canadian Economy Act", "session": "45-1", "bill": "C-5"},
+    {"slug": "halifax-west-mp-votes", "title": "How Halifax West MP Lena Metlege Diab voted", "session": "45-1", "member": 109915},
+    {"slug": "halifax-mp-votes", "title": "How Halifax MP Shannon Miedema voted", "session": "45-1", "member": 122428}
+  ]
+}

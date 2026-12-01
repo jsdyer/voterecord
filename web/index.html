@@ -1,40 +1,27 @@
 <!doctype html>
-<html lang="en-CA">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.mjs"></script>
-  {{VISIT_COUNTER}}
-</head>
-<body data-tool-id="{{TOOL_ID}}">
-  <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
-  <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
-      </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
-    </section>
-    <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
-  </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
-</body>
-</html>
+<html lang="en-CA"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="{{DESCRIPTION}}">
+<title>How Canadian MPs voted in the House of Commons · CoolCode</title>
+<link rel="stylesheet" href="{{ASSET_PREFIX}}style.css"><script type="module" src="{{ASSET_PREFIX}}app.mjs"></script>
+{{VISIT_COUNTER}}</head>
+<body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to content</a>
+<header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source code</a></header>
+<main id="main">
+<div class="intro"><p class="eyebrow">House of Commons of Canada</p><h1>{{TITLE}}</h1><p class="lede">{{DESCRIPTION}}</p>{{COMMITMENTS}}</div>
+<section class="lookup" aria-labelledby="lookup-title"><h2 id="lookup-title">Look up a recorded vote</h2>
+<form id="filters">
+<div class="controls"><label for="member-search">Find an MP or riding<input type="search" id="member-search" placeholder="e.g. Halifax West or Diab" disabled></label>
+<label for="motion">Bill or motion<input type="search" id="motion" placeholder="e.g. C-5, housing or budget" disabled></label></div>
+<label class="member-choice" for="district">Member<select id="district" disabled><option value="">All members</option></select></label>
+<div class="extras"><label><input id="unlisted" type="checkbox" disabled> Include divisions where the selected MP has no entry</label><button id="clear" type="reset">Reset filters</button></div>
+</form><div id="coverage"><!-- coverage --></div>
+<p id="status" role="status" aria-live="polite"></p><div id="matches"><!-- recent --></div><button id="more" hidden type="button">Show more votes</button>
+<noscript>Enable JavaScript to search all votes or use the saved records below.</noscript>
+</section>
+<section class="records"><h2>Saved voting records</h2><!-- common-use-links --></section>
+<section class="guide"><h2>Reading a division</h2><p>A recorded division lists how participating MPs voted on the specific question in the motion. An amendment, a procedural motion and final passage of the same bill are separate decisions. The House reports pairing separately and occasionally records both a vote and a pairing for one MP. A missing name alone does not establish absence, abstention or how an MP would have voted.</p>
+<p>Vote Record is an unofficial rendering of the <a href="https://www.ourcommons.ca/members/en/votes">House of Commons recorded votes</a>. Check the linked division for the original result and list of members. Filters run in this browser.</p>
+<p><a href="https://coolcode.ca/civiclookup/">Find your MP in Civic Lookup</a> · <a href="https://coolcode.ca/billclock/">Follow bill stages in Bill Clock</a> · <a href="https://coolcode.ca/ask/#recorded-votes">Ask the Record</a></p>
+</section></main>
+<footer><a href="https://www.ourcommons.ca/en/open-data">House open data</a> · <a href="https://www.ourcommons.ca/en/important-notices">House reproduction terms</a> · {{ISSUE_LINK}}</footer></body></html>

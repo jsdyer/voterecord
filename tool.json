@@ -1,16 +1,24 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "voterecord",
+  "title": "Vote Record",
+  "description": "Search Canadian House of Commons recorded votes by MP, riding, bill or motion. See the division totals and how each participating member voted.",
+  "category": "explorers",
+  "tags": [
+    "Canada",
+    "Parliament",
+    "House of Commons",
+    "MP",
+    "votes",
+    "bills",
+    "ridings"
+  ],
+  "icon": "landmark",
+  "url": "/voterecord/",
+  "source": "https://github.com/jsdyer/voterecord",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "snapshot",
+    "detail": "Recorded divisions and participant votes from the House of Commons, checked daily."
   }
 }
