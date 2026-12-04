@@ -19,3 +19,15 @@ test("search accents, bill, motion and newly supplied division",()=>{
   assert.deepEqual(matches(votes,"C‑5 2026",null,false),[votes[0]]);
   assert.equal(source(votes[1]),"https://www.ourcommons.ca/members/en/votes/45/1/58");
 });
+import {ridingMembers} from "../web/model.mjs";
+test("match whole riding and province across accents, punctuation and changes of member",()=>{
+  const rows=[...profiles,[12,"B","Halifax—West","Nova Scotia","C"]];
+  assert.deepEqual([...ridingMembers(rows,"Halifax West","Nova Scotia")],[11,12]);
+  assert.deepEqual([...ridingMembers(rows,"Quebec","Québec")],[9]);
+  assert.equal(ridingMembers(rows,"Halifax","Nova Scotia").size,0);
+  assert.equal(ridingMembers(rows,"Halifax West","Ontario").size,0);
+});
+test("C-5 and #5 do not match C-50 or #54",()=>{
+  assert.equal(matches(votes,"#5",null,false).length,0);
+  assert.equal(matches([{...votes[0],subject:"Bill C-50",bill:"C-50"}],"C-5",null,false).length,0);
+});

@@ -1,5 +1,11 @@
 export const choices = ["Yea", "Nay", "Paired"];
 export const fold = value => String(value).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+const place = value => fold(value || "").replace(/[^a-z0-9]/g, "");
+export function ridingMembers(profiles, riding, province) {
+  const district = place(riding), region = place(province);
+  return new Set(profiles.filter(([, , r, p]) => district && region &&
+    place(r) === district && place(p) === region).map(([id]) => id));
+}
 export function members(profiles) {
   const byId = new Map();
   for (const [id, name, riding] of profiles) {
@@ -20,7 +26,9 @@ export function matches(votes, phrase, keys, includeUnlisted) {
   const words = fold(phrase).replace(/[‐‑–—]/g, "-").split(/\s+/).filter(Boolean);
   return votes.filter(v => {
     const text = fold(`${v.subject} ${v.bill} ${v.date} ${v.session} #${v.number}`).replace(/[‐‑–—]/g, "-");
-    return words.every(word => text.includes(word)) && (!keys || includeUnlisted || decision(v, keys));
+    return words.every(word => /^(?:[cs]-|#)\d+$/.test(word)
+      ? new RegExp(`(^|[^a-z0-9])${word}(?![a-z0-9])`).test(text)
+      : text.includes(word)) && (!keys || includeUnlisted || decision(v, keys));
   });
 }
 export function source(v) {

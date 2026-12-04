@@ -10,12 +10,16 @@
 <main id="main">
 <div class="intro"><p class="eyebrow">House of Commons of Canada</p><h1>{{TITLE}}</h1><p class="lede">{{DESCRIPTION}}</p>{{COMMITMENTS}}</div>
 <section class="lookup" aria-labelledby="lookup-title"><h2 id="lookup-title">Look up a recorded vote</h2>
+<p>Try a topic across the House, or choose an MP to see their votes. Each result is one decision. Check whether it was an amendment, a procedural vote or final passage.</p>
 <form id="filters">
 <div class="controls"><label for="member-search">Find an MP or riding<input type="search" id="member-search" placeholder="e.g. Halifax West or Diab" disabled></label>
-<label for="motion">Bill or motion<input type="search" id="motion" placeholder="e.g. C-5, housing or budget" disabled></label></div>
+<label for="motion">Bill, motion words or date<input type="search" id="motion" placeholder="e.g. C-5, housing or budget" disabled></label></div>
+<div id="topics" class="picks" aria-label="Example searches" role="group"></div>
+<p id="context" role="status" hidden></p>
 <label class="member-choice" for="district">Member<select id="district" disabled><option value="">All members</option></select></label>
 <div class="extras"><label><input id="unlisted" type="checkbox" disabled> Include divisions where the selected MP has no entry</label><button id="clear" type="reset">Reset filters</button></div>
 </form><div id="coverage"><!-- coverage --></div>
+<section id="breakdown" hidden aria-label="Member decisions"><h3></h3><div class="picks" role="group" aria-label="Filter matching decisions"></div><small>Counts cover the matching questions. Paired can overlap a vote. No entry can include time outside office and tells us nothing about attendance.</small></section>
 <p id="status" role="status" aria-live="polite"></p><div id="matches"><!-- recent --></div><button id="more" hidden type="button">Show more votes</button>
 <noscript>Enable JavaScript to search all votes or use the saved records below.</noscript>
 </section>

@@ -1,4 +1,4 @@
-import {choices, fold, decision, matches, memberProfiles, members, source} from "./model.mjs";
+import {choices, fold, decision, matches, memberProfiles, members, ridingMembers, source} from "./model.mjs";
 const byId = id => document.getElementById(id);
 const make = (tag, value, cls) => {
   const e = document.createElement(tag);
@@ -13,24 +13,69 @@ async function load() {
   const memberSelect = byId("district"), motion = byId("motion"), unlisted = byId("unlisted");
   const memberSearch = byId("member-search");
   const roster = members(profiles);
+  let found, limit = 8, filter = "", linked = null, invalid = false;
+  const context = byId("context"), panel = byId("breakdown");
   function options() {
     const needle = fold(memberSearch.value);
-    const found = roster.filter(m => fold([m.name, ...m.ridings].join(" ")).includes(needle));
-    memberSelect.replaceChildren(new Option(needle ? `Select a matching member (${found.length})` : "All members", ""));
-    for (const m of found) memberSelect.add(new Option(`${m.name} — ${[...m.ridings].join(" / ")}`, m.id));
-    if (needle && found.length === 1) memberSelect.selectedIndex = 1;
-    return found.length;
+    const rows = roster.filter(m => linked ? linked.has(m.id) : fold([m.name, ...m.ridings].join(" ")).includes(needle));
+    found = rows.length;
+    memberSelect.replaceChildren(new Option(needle || linked ? `Choose a matching MP (${found})` : "All members", ""));
+    for (const m of rows) memberSelect.add(new Option(`${m.name} — ${[...m.ridings].join(" / ")}`, m.id));
+    if ((needle || linked) && found === 1) memberSelect.selectedIndex = 1;
   }
-  let found = options();
   motion.disabled = memberSelect.disabled = memberSearch.disabled = false;
-  const params = new URLSearchParams(location.hash.slice(1));
-  memberSelect.value = params.get("mp") || "";
-  motion.value = params.get("q") || "";
-  let limit = 8;
+  function restore() {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const riding = params.get("riding"), province = params.get("province");
+    linked = params.has("riding") && !params.has("mp") ? ridingMembers(profiles,riding,province) : null;
+    memberSearch.value = linked ? riding : "";
+    options();
+    if (params.has("mp")) memberSelect.value = params.get("mp");
+    invalid = params.has("mp") && !memberSelect.value;
+    context.hidden = !linked && !invalid;
+    context.textContent = invalid || !found
+      ? "No matching MP in these House records. Type a name above or reset the filters. Some representatives have no recorded entry here."
+      : `${riding}, ${province} · ${found} ${found === 1 ? "MP appears" : "MPs appear"} in the saved rolls for this riding. Selecting a person follows their record across riding changes. Check Civic Lookup for current representation.`;
+    motion.value = params.get("q") || "";
+    filter = [...choices,"No entry"].includes(params.get("vote")) ? params.get("vote") : "";
+    unlisted.checked = params.has("all") || filter === "No entry";
+    limit = 8; render();
+  }
+  function sync() {
+    // Only put public identifiers and explicit motion filters in a shareable fragment.
+    if (invalid) return;
+    const previous = new URLSearchParams(location.hash.slice(1));
+    const params = new URLSearchParams();
+    if (linked && !memberSelect.value) {
+      params.set("riding",previous.get("riding") || "");
+      params.set("province",previous.get("province") || "");
+    }
+    if (memberSelect.value) params.set("mp",memberSelect.value);
+    if (motion.value) params.set("q",motion.value);
+    if (filter) params.set("vote",filter);
+    if (unlisted.checked && memberSelect.value) params.set("all","1");
+    history.replaceState(null,"",location.pathname + location.search + (params.size ? "#" + params : ""));
+  }
+  function button(parent,action) {
+    const b = make("button"); b.type = "button";
+    b.addEventListener("click", () => {action(); limit=8; sync(); render();});
+    parent.append(b); return b;
+  }
+  const topics = ["Housing","Budget","Immigration","Tariff","C-5",""].map(term => {
+    const b = button(byId("topics"), () => {motion.value=term; filter="";});
+    b.textContent = term || "All topics"; return [term,b];
+  });
+  const counts = ["",...choices,"No entry"].map(label => {
+    const b = button(panel.querySelector(".picks"), () => {
+      filter = label === filter ? "" : label;
+      if (filter === "No entry") unlisted.checked=true;
+    });
+    return [label,b];
+  });
   function card(v, keys) {
     const item = make("article");
     item.append(make("p", `${v.date} · Division ${v.number} · Session ${v.session}`, "byline"), make("h3", v.subject));
-    if (keys) item.append(make("div", `Selected member · ${decision(v,keys) || "No entry in this division"}`, "member-vote"));
+    if (keys) item.append(make("div", `Selected member · ${roster.find(m=>String(m.id)===memberSelect.value).name} · ${decision(v,keys) || "No entry in this division"}`, "member-vote"));
     item.append(make("p", `${v.outcome} · ${v.totals[0]} yea · ${v.totals[1]} nay · ${v.totals[2]} paired`, "tally"));
     const roll = make("details",undefined,"roll");
     roll.append(make("summary","See how members voted"));
@@ -54,20 +99,42 @@ async function load() {
   function render() {
     const keys = memberSelect.value ? memberProfiles(profiles, Number(memberSelect.value)) : null;
     unlisted.disabled = !keys;
-    const pending = Boolean(memberSearch.value.trim() && found && !keys);
-    const selected = !found || pending ? [] : matches(votes, motion.value, keys, unlisted.checked);
+    const pending = Boolean((linked || memberSearch.value.trim()) && found && !keys);
+    const rows = invalid || !found || pending ? [] : matches(votes,motion.value,null,true);
+    for (const [term,b] of topics) b.setAttribute("aria-pressed",String(fold(term)===fold(motion.value)));
+    panel.hidden = !keys;
+    let selected = rows;
+    if (keys) {
+      const results = rows.map(v => decision(v,keys) || "No entry");
+      const visible = results.map(value => unlisted.checked || value !== "No entry");
+      panel.querySelector("h3").textContent = memberSelect.selectedOptions[0].text;
+      for (const [label,b] of counts) {
+        const total = label ? results.filter(value => value.includes(label)).length : visible.filter(Boolean).length;
+        b.textContent = `${label || "All shown"} · ${total}`;
+        b.setAttribute("aria-pressed",String(label===filter));
+      }
+      selected = rows.filter((v,i)=>visible[i] && results[i].includes(filter));
+    }
     const shown = selected.slice(0,limit);
-    byId("status").textContent = pending ? "Choose a matching MP from the member list." : selected.length ? `Showing ${shown.length} of ${selected.length} matching divisions` : "No matching divisions. Try another bill, motion or member.";
+    byId("status").textContent = invalid || !found ? "No matching member. Try another name or reset filters." : pending ? "Choose a matching MP from the member list." : selected.length ? `Showing ${shown.length} of ${selected.length} matching divisions` : "No matching divisions. Try another bill, motion or member.";
     byId("matches").replaceChildren(...shown.map(v => card(v,keys)));
     byId("more").hidden = selected.length <= limit;
   }
   byId("filters").addEventListener("input", event => {
-    if (event.target === memberSearch) found = options();
-    limit=8; render();
+    if (event.target === memberSelect && linked && memberSelect.value) {linked=null; context.hidden=true;}
+    if (event.target === memberSearch || (event.target === memberSelect && invalid)) {
+      linked=null; invalid=false; context.hidden=true;
+      if (event.target === memberSearch) options();
+    }
+    filter=""; limit=8; sync(); render();
   });
-  byId("filters").addEventListener("reset", () => {limit=8; requestAnimationFrame(() => {found=options(); render();});});
+  byId("filters").addEventListener("reset", event => {
+    event.preventDefault(); memberSearch.value=""; motion.value=""; unlisted.checked=false;
+    linked=null; invalid=false; context.hidden=true; filter=""; limit=8; options(); sync(); render();
+  });
   byId("filters").addEventListener("submit", event => event.preventDefault());
   byId("more").addEventListener("click", () => {limit+=16; render();});
-  render();
+  window.addEventListener("hashchange", () => {if (!location.hash || /^#(?:mp|riding|q)=/.test(location.hash)) restore();});
+  restore();
 }
 load().catch(() => {byId("status").textContent="The search data could not be loaded. The saved voting records below remain available.";});

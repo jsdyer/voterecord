@@ -3,10 +3,12 @@
 Search the [Canadian House of Commons voting record on CoolCode](https://coolcode.ca/voterecord/) by MP, riding, bill number, motion subject or division date. Open any result to see the participants and the original division. This unofficial browser tool runs its filters against a saved snapshot. It needs no API key or external geocoding.
 
 <!-- coolcode:guide -->
-Select an MP by name or riding, then search a bill such as C-5 to see how the MP voted on its amendments and reading stages. Turn on divisions with no member entry to include questions where the House lists neither a vote nor a pairing for that MP.
+Pick an MP by name or riding. Try Housing or C-5, then select Yea, Nay or Paired to open the matching decisions. Check the motion before interpreting an amendment as a vote on the whole bill. Turn on divisions with no member entry to include questions where the House lists neither a vote nor a pairing for that MP.
 <!-- /coolcode:guide -->
 
 ## Records and interpretation
+
+Civic Lookup links by official person ID (`#mp=122428&q=C-5`) or by riding and province (`#riding=Halifax&province=Nova+Scotia`). Riding matches ignore case, accents and punctuation. Multiple distinct IDs require a choice. A single match opens that person’s full saved history. Neither case confirms current office. The address fragment follows selected members and issues.
 
 The [House open-data catalogue](https://www.ourcommons.ca/en/open-data) links the [official votes](https://www.ourcommons.ca/members/en/votes). The collector reads the session index at `/members/en/votes/xml?parlSession=45-1` and the participant lists at `/members/en/votes/45/1/{division}/xml` on www.ourcommons.ca. All saved yea, nay and paired counts must agree with the House tally. The roll calls retain the official person ID and each participating member’s riding, province or territory and caucus as listed on that division.
 

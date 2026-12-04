@@ -1,7 +1,7 @@
 {
   "id": "voterecord",
   "title": "Vote Record",
-  "description": "Search Canadian House of Commons recorded votes by MP, riding, bill or motion. See the division totals and how each participating member voted.",
+  "description": "See how your MP voted in Canada’s House of Commons. Pick a riding or member, search a bill or issue and open the official roll call.",
   "category": "explorers",
   "tags": [
     "Canada",
@@ -10,7 +10,9 @@
     "MP",
     "votes",
     "bills",
-    "ridings"
+    "ridings",
+    "recorded votes",
+    "how my MP voted"
   ],
   "icon": "landmark",
   "url": "/voterecord/",
