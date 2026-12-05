@@ -28,3 +28,40 @@ article,.entry{background:#fffefa;border:1px solid var(--line);border-left:3px s
 .score b{text-align:right;font-variant-numeric:tabular-nums}
 .track{background:#365a54;height:.7rem}
 .track i{display:block;height:100%;background:#ffce74}
+
+/* Commons benches and the division ledger */
+:root{--green:#103c35;--line:#c9d6cf;background:#f6f8f4}
+.intro{display:flow-root;border-bottom:3px double #ae742d;margin-bottom:1rem}
+.intro::before{content:"";float:right;background:url("./division.svg") center/contain no-repeat;width:clamp(4rem,13vw,8rem);aspect-ratio:1;margin:0 0 .75rem 1.3rem}
+.intro h1{font-size:clamp(2.1rem,6vw,4rem);overflow-wrap:anywhere}
+.eyebrow,.byline{font:650 .81rem/1.45 ui-monospace,monospace;letter-spacing:.055em}
+.eyebrow{color:#865218}
+.lookup{border:0;padding-top:.4rem}
+#filters{padding:clamp(.8rem,2vw,1.4rem);background:#e2eee6;border:1px solid #b6cdbf;border-top:5px solid var(--green);border-radius:.35rem}
+#topics button{border-radius:2rem}
+.controls label{min-width:0}
+article{padding:1.15rem;background:white;border-left:4px solid var(--green)}
+article h3{font-size:1.38rem;line-height:1.3}
+.score{border-top:5px solid #ecb758}
+.split{display:flex;max-width:34rem;height:.55rem;overflow:hidden;border-radius:.25rem;margin:.5rem 0 .8rem}
+.split::before,.split::after{content:""}
+.split::before{width:var(--yea);background:#12695a}
+.split::after{flex:1;background:repeating-linear-gradient(125deg,#aa4f29 0 4px,#cf8152 4px 6px)}
+.split-key{display:block;font-size:.82rem;color:#46584f}
+.roll summary{font-weight:700;padding:.45rem 0}
+.roll label{display:grid;gap:.3rem;max-width:35rem;font-weight:600}
+.roll input{font:inherit;width:100%;min-width:0;padding:.55rem;border:1px solid #678577;border-radius:.25rem}
+.roll strong,.roll small{display:block;margin:.5rem 0}
+#members details{background:white}
+@media(max-width:620px){
+ .intro::before{width:3.2rem;margin-left:.6rem}
+ .intro .lede,.intro .summary{clear:both}
+ .intro h1{font-size:2rem}
+ .intro .eyebrow{font-size:.69rem}
+ .lookup h2{margin-bottom:.4rem}
+ .lookup>p{margin:.5rem 0}
+}
+
+.score div:nth-of-type(2) .track i{background:#f49c70}
+.score div:nth-of-type(3) .track i{background:#a3ded0}
+.score div:nth-of-type(4) .track i{background:#edede5}

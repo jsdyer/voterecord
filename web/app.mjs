@@ -77,20 +77,54 @@ async function load() {
     item.append(make("p", `${v.date} · Division ${v.number} · Session ${v.session}`, "byline"), make("h3", v.subject));
     if (keys) item.append(make("div", `Selected member · ${roster.find(m=>String(m.id)===memberSelect.value).name} · ${decision(v,keys) || "No entry in this division"}`, "member-vote"));
     item.append(make("p", `House result · ${v.outcome} · ${v.totals[0]} yea · ${v.totals[1]} nay · ${v.totals[2]} paired`, "tally"));
+    // Pairing is a separate flag and may overlap a vote.
+    const [yea,nay] = v.totals;
+    if (yea+nay) {
+      const split = make("div",undefined,"split");
+      split.setAttribute("aria-hidden","true");
+      split.style.setProperty("--yea",100*yea/(yea+nay)+"%");
+      item.append(make("small","Yea (solid) and nay (striped) · Pairings counted separately","split-key"),split);
+    }
     const roll = make("details",undefined,"roll");
     roll.append(make("summary","See how members voted"));
     roll.addEventListener("toggle", () => {
       if (!roll.open || roll.childElementCount > 1) return;
-      v.roll.forEach((group,i) => {
-        roll.append(make("strong", `${choices[i]} (${group.length})`));
-        if (!group.length) return;
+      const label = make("label","Find a name, riding, province or caucus in this division");
+      const input = make("input");
+      input.type = "search";
+      label.append(input);
+      const status = make("small");
+      status.setAttribute("role","status");
+      roll.append(label,status);
+      const groups = v.roll.map((group,i) => {
+        const heading = make("strong");
         const ul = make("ul");
-        for (const index of group) {
+        roll.append(heading,ul);
+        const entries = group.map(index => {
           const [,name,riding,province,caucus] = profiles[index];
-          ul.append(make("li",`${name} — ${riding}, ${province} (${caucus})`));
-        }
-        roll.append(ul);
+          const li = make("li",name+" — "+riding+", "+province+" ("+caucus+")");
+          ul.append(li);
+          return {li,search:fold(li.textContent)};
+        });
+        return {heading,entries,ul,choice:choices[i]};
       });
+      function filterRoll() {
+        const terms = fold(input.value).split(/\s+/);
+        let any = false;
+        for (const {heading,entries,ul,choice} of groups) {
+          let count = 0;
+          for (const {li,search} of entries) {
+            li.hidden = !terms.every(term => search.includes(term));
+            if (!li.hidden) count++;
+          }
+          heading.textContent = choice+" ("+count+" of "+entries.length+")";
+          ul.hidden = !count;
+          any ||= count > 0;
+        }
+        status.textContent = any ? "" : "No matching entry in this division.";
+      }
+      input.addEventListener("input",filterRoll);
+      filterRoll();
     });
     const link = make("a","Official House division"); link.href = source(v);
     item.append(roll,link);

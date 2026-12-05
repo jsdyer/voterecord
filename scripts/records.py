@@ -45,10 +45,14 @@ def house_url(vote):
 
 
 def entry(v, choice=''):
+    yea, nay, _ = v["totals"]
+    split = ('<small class="split-key">Yea (solid) and nay (striped) · Pairings counted separately</small>'
+             f'<div class="split" aria-hidden="true" style="--yea:{100*yea/(yea+nay):.3f}%"></div>'
+             if yea+nay else "")
     verdict = f'<p class="member-vote">MP’s entry · {escape(choice)}</p>' if choice else ''
     return (f'<article><p class="byline">{escape(v["date"])} · Division {v["number"]} · Session {escape(v["session"])}</p>'
             f'<h3>{escape(v["subject"])}</h3>{verdict}<p class="tally">House result · {escape(v["outcome"])} · '
-            f'{v["totals"][0]} yea · {v["totals"][1]} nay · {v["totals"][2]} paired</p>'
+            f'{v["totals"][0]} yea · {v["totals"][1]} nay · {v["totals"][2]} paired</p>{split}'
             f'<a href="{house_url(v)}">Official House division</a></article>')
 
 
@@ -97,7 +101,7 @@ def record_html(record, data, status):
     profile = profile_links(record, selected, sum(v["session"] == record["session"] for v in data["votes"]))
     section = 'Recorded divisions' if len(selected) <= 12 else 'Latest 12 matching divisions'
     return f'''<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="{{{{DESCRIPTION}}}}"><title>{{{{TITLE}}}} · CoolCode</title><link rel="stylesheet" href="{{{{ASSET_PREFIX}}}}style.css">{{{{VISIT_COUNTER}}}}</head>
+<meta name="description" content="{{{{DESCRIPTION}}}}"><title>{{{{TITLE}}}} · CoolCode</title><link rel="icon" type="image/svg+xml" href="{{{{ASSET_PREFIX}}}}division.svg"><meta name="theme-color" content="#103c35"><link rel="stylesheet" href="{{{{ASSET_PREFIX}}}}style.css?v=division">{{{{VISIT_COUNTER}}}}</head>
 <body data-tool-id="{{{{TOOL_ID}}}}"><a class="skip" href="#main">Skip to content</a><header><a href="../../">← Vote Record</a><a href="{{{{SOURCE_URL}}}}">Source code</a></header>
 <main id="main"><div class="intro"><p class="eyebrow">House of Commons voting record</p><h1>{{{{TITLE}}}}</h1><p class="summary">{escape(description)}</p>{{{{COMMITMENTS}}}}</div>
 {profile}<section><h2>{section}</h2><p>{snapshot_line(data,status)}</p><p><a href="../../#{escape(query)}">Open this search in Vote Record</a></p>{cards}</section>
@@ -118,7 +122,7 @@ def directory_html(records, data, status, members):
         summary, _, _ = example(record,data)
         cards.append(f'<article><h2><a href="./{record["slug"]}/">{escape(record["title"])}</a></h2><p>{escape(summary)}</p></article>')
     return f'''<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="{{{{DESCRIPTION}}}}"><title>{{{{TITLE}}}} · CoolCode</title><link rel="stylesheet" href="{{{{ASSET_PREFIX}}}}style.css">{{{{VISIT_COUNTER}}}}</head>
+<meta name="description" content="{{{{DESCRIPTION}}}}"><title>{{{{TITLE}}}} · CoolCode</title><link rel="icon" type="image/svg+xml" href="{{{{ASSET_PREFIX}}}}division.svg"><meta name="theme-color" content="#103c35"><link rel="stylesheet" href="{{{{ASSET_PREFIX}}}}style.css?v=division">{{{{VISIT_COUNTER}}}}</head>
 <body data-tool-id="{{{{TOOL_ID}}}}"><header><a href="../">← Vote Record</a><a href="{{{{SOURCE_URL}}}}">Source code</a></header>
 <main><div class="intro"><p class="eyebrow">House of Commons of Canada</p><h1>{{{{TITLE}}}}</h1><p class="summary">{{{{DESCRIPTION}}}}</p>{{{{COMMITMENTS}}}}</div>
 <p>{snapshot_line(data,status)}</p><section id="members"><h2>Browse MPs by province and riding</h2><p>Each link covers one MP in one parliamentary session. Ridings come from the member’s latest entry in that session. Former MPs can appear here.</p>{directory}</section><h2>Featured records</h2>{''.join(cards)}<p><a href="../">Search all members and motions</a></p></main>

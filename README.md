@@ -3,7 +3,7 @@
 Search the [Canadian House of Commons voting record on CoolCode](https://coolcode.ca/voterecord/) by MP, riding, bill number, motion subject or division date. Open any result to see the participants and the original division. This unofficial browser tool runs its filters against a saved snapshot. It needs no API key or external geocoding.
 
 <!-- coolcode:guide -->
-Try **Tako Van Popta** or browse MPs by province and riding. Follow the expense link to search Member Ledger for the same name and riding. Try Housing or C-5, then select Yea, Nay or Paired to open the matching decisions. Check the motion before interpreting an amendment as a vote on the whole bill. Turn on divisions with no member entry to include questions where the House lists neither a vote nor a pairing for that MP.
+Try **Tako Van Popta** or browse MPs by province and riding. Follow the expense link to search Member Ledger for the same name and riding. Try Housing or C-5, then select Yea, Nay or Paired to open the matching decisions. Open a division and filter its roll call by name, riding, province or caucus. The split bar compares yea on the left with nay on the right. Pairing is counted separately. Check the motion before interpreting an amendment as a vote on the whole bill. Turn on divisions with no member entry to include questions where the House lists neither a vote nor a pairing for that MP.
 <!-- /coolcode:guide -->
 
 ## Records and interpretation

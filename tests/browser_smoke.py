@@ -43,6 +43,12 @@ with tempfile.TemporaryDirectory() as temp:
             expect(page.locator('#matches article').first).to_contain_text('Selected member')
             page.locator('summary').first.click()
             expect(page.locator('.roll ul').first).to_be_visible()
+            roll = page.locator('.roll').first
+            roll.locator('input').fill('no such member')
+            expect(roll.get_by_role('status')).to_contain_text('No matching entry')
+            roll.locator('input').fill('diab')
+            expect(roll.locator('li:visible').first).to_contain_text('Diab')
+            assert page.locator('.split').count()
             page.locator('#motion').fill('no such motion <img>')
             expect(page.locator('#status')).to_contain_text('No matching')
             page.locator('#clear').click()
