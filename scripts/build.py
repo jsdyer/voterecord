@@ -10,7 +10,7 @@ from xml.etree import ElementTree
 from urllib.parse import urlsplit
 
 from search_metadata import add_search_metadata
-from records import directory_html, entry, example, record_html, snapshot_line
+from records import member_pages, directory_html, entry, example, record_html, snapshot_line
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -94,7 +94,17 @@ def build(root=ROOT):
         links = []
         result_path = tool["url"] + "results/"
         urls = [result_path]
-        for spec in common:
+        # Member Ledger can match a name and riding without downloading every roll call.
+        (stage / "data/members.json").write_text(json.dumps({"profiles": data["profiles"]},
+            ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        members = member_pages(data, common)
+        by_key = {(m["member"], m["session"]): m for m in members}
+        featured = {r["slug"] for r in common}
+        pages = [dict(by_key[r["member"],r["session"]], **r) if "member" in r else r for r in common]
+        pages.extend(m for m in members if m["slug"] not in featured)
+        if len({p["slug"] for p in pages}) != len(pages) or not all(m in pages for m in members):
+            raise ValueError("Conflicting saved voting record paths")
+        for spec in pages:
             slug = spec["slug"]
             if not SLUG.fullmatch(slug):
                 raise ValueError("Invalid example slug")
@@ -105,7 +115,8 @@ def build(root=ROOT):
                           url=f'{result_path}{slug}/')
             (directory / "index.html").write_text(render_page(record_html(spec, data, status), preset, "../../"), encoding="utf-8")
             urls.append(preset["url"])
-            links.append(f'<a href="./results/{slug}/">{escape(spec["title"])}</a>')
+            if slug in featured:
+                links.append(f'<a href="./results/{slug}/">{escape(spec["title"])}</a>')
         directory = tool["result_directory"]
         if directory["path"] != "results/":
             raise ValueError("The result-directory manifest path must match the published route")
@@ -114,7 +125,7 @@ def build(root=ROOT):
             raise ValueError("Each featured use case must link to one distinct published result page")
         directory_tool = dict(tool, title=directory["title"], url=result_path,
                               description="Browse Canadian MPs’ published voting records and bill-by-bill division totals, with links to the original House decisions.")
-        (result_dir / "index.html").write_text(render_page(directory_html(common, data, status), directory_tool, "../"), encoding="utf-8")
+        (result_dir / "index.html").write_text(render_page(directory_html(common, data, status, members), directory_tool, "../"), encoding="utf-8")
         sitemap = ElementTree.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
         for relative in urls:
             item = ElementTree.SubElement(sitemap,"url")

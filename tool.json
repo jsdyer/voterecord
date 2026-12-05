@@ -45,6 +45,10 @@
   },
   "use_cases": [
     {
+      "title": "How Tako Van Popta voted in Langley Township—Fraser Heights",
+      "path": "results/tako-van-popta-votes/"
+    },
+    {
       "title": "How MPs voted on Bill C-5, the One Canadian Economy Act",
       "path": "results/bill-c5-building-canada-act-votes/"
     },

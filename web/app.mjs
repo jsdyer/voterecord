@@ -76,7 +76,7 @@ async function load() {
     const item = make("article");
     item.append(make("p", `${v.date} · Division ${v.number} · Session ${v.session}`, "byline"), make("h3", v.subject));
     if (keys) item.append(make("div", `Selected member · ${roster.find(m=>String(m.id)===memberSelect.value).name} · ${decision(v,keys) || "No entry in this division"}`, "member-vote"));
-    item.append(make("p", `${v.outcome} · ${v.totals[0]} yea · ${v.totals[1]} nay · ${v.totals[2]} paired`, "tally"));
+    item.append(make("p", `House result · ${v.outcome} · ${v.totals[0]} yea · ${v.totals[1]} nay · ${v.totals[2]} paired`, "tally"));
     const roll = make("details",undefined,"roll");
     roll.append(make("summary","See how members voted"));
     roll.addEventListener("toggle", () => {
@@ -108,9 +108,22 @@ async function load() {
       const results = rows.map(v => decision(v,keys) || "No entry");
       const visible = results.map(value => unlisted.checked || value !== "No entry");
       panel.querySelector("h3").textContent = memberSelect.selectedOptions[0].text;
+      const expenses = byId("expenses");
+      expenses.replaceChildren();
+      const seen = new Set();
+      for (const index of keys) {
+        const [, name, riding] = profiles[index];
+        const params = new URLSearchParams({name,riding});
+        if (seen.has(String(params))) continue;
+        seen.add(String(params));
+        const link = make("a", "Search expenses in Member Ledger · " + name + " · " + riding);
+        link.href = "https://coolcode.ca/memberledger/?" + params;
+        expenses.append(link);
+      }
       for (const [label,b] of counts) {
         const total = label ? results.filter(value => value.includes(label)).length : visible.filter(Boolean).length;
         b.textContent = `${label || "All shown"} · ${total}`;
+        b.style.setProperty("--share", (label && rows.length ? 100*total/rows.length : 0) + "%");
         b.setAttribute("aria-pressed",String(label===filter));
       }
       selected = rows.filter((v,i)=>visible[i] && results[i].includes(filter));
@@ -135,6 +148,17 @@ async function load() {
   byId("filters").addEventListener("submit", event => event.preventDefault());
   byId("more").addEventListener("click", () => {limit+=16; render();});
   window.addEventListener("hashchange", () => {if (!location.hash || /^#(?:mp|riding|q)=/.test(location.hash)) restore();});
+  for (const link of document.querySelectorAll(".jump a[data-mp]")) {
+    link.href = "#mp=" + link.dataset.mp;
+    link.addEventListener("click", event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      location.hash = link.hash;
+      restore();
+      panel.tabIndex = -1;
+      panel.focus();
+    });
+  }
   restore();
 }
 load().catch(() => {byId("status").textContent="The search data could not be loaded. The saved voting records below remain available.";});

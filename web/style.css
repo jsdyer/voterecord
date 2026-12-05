@@ -17,3 +17,14 @@ article,.entry{background:#fffefa;border:1px solid var(--line);border-left:3px s
 #breakdown,#context{padding:.8rem 1rem;background:#e4ebe1;border-left:4px solid var(--green);overflow-wrap:anywhere}
 .member-choice{grid-template-columns:minmax(0,1fr)}
 .member-vote{margin:.5rem 0;padding:.4rem .6rem;background:#e4ebe1}
+
+#members summary{cursor:pointer;padding:.65rem;border-bottom:1px solid var(--line);font-weight:650}
+#members a,#expenses a{display:block;padding:.24rem 0;overflow-wrap:anywhere}
+#breakdown button{background-image:linear-gradient(#b4761e,#b4761e);background-size:var(--share,0%) 4px;background-repeat:no-repeat;background-position:left bottom}
+.score{background:#143b34;color:#fff7df;padding:1.2rem;border-radius:.4rem}
+.score h2,.score a{color:inherit}
+.score a{display:block;padding:.2rem 0}
+.score div{display:grid;grid-template-columns:5rem 1fr 3rem;gap:.5rem;align-items:center;margin:.45rem 0}
+.score b{text-align:right;font-variant-numeric:tabular-nums}
+.track{background:#365a54;height:.7rem}
+.track i{display:block;height:100%;background:#ffce74}

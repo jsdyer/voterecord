@@ -29,6 +29,13 @@ with tempfile.TemporaryDirectory() as temp:
             page.goto(base)
             expect(page.locator('#district')).to_be_enabled()
             assert page.locator('#member-search').bounding_box()['y'] < 844
+            page.locator('[data-mp="105811"]').click()
+            expect(page.locator('#district')).to_have_value('105811')
+            assert 'memberledger/?name=Tako+Van+Popta' in page.locator('#expenses a').first.get_attribute('href')
+            page.goto(base+'results/tako-van-popta-votes/')
+            page.locator('.score a',has_text='Nay').click()
+            expect(page.locator('#matches article').first).to_contain_text('Tako Van Popta · Nay')
+            page.locator('#clear').click()
             page.locator('#member-search').fill('Halifax West')
             expect(page.locator('#district option:checked')).to_contain_text('Lena Metlege Diab')
             page.locator('#motion').fill('C-5')

@@ -3,7 +3,7 @@
 Search the [Canadian House of Commons voting record on CoolCode](https://coolcode.ca/voterecord/) by MP, riding, bill number, motion subject or division date. Open any result to see the participants and the original division. This unofficial browser tool runs its filters against a saved snapshot. It needs no API key or external geocoding.
 
 <!-- coolcode:guide -->
-Pick an MP by name or riding. Try Housing or C-5, then select Yea, Nay or Paired to open the matching decisions. Check the motion before interpreting an amendment as a vote on the whole bill. Turn on divisions with no member entry to include questions where the House lists neither a vote nor a pairing for that MP.
+Try **Tako Van Popta** or browse MPs by province and riding. Follow the expense link to search Member Ledger for the same name and riding. Try Housing or C-5, then select Yea, Nay or Paired to open the matching decisions. Check the motion before interpreting an amendment as a vote on the whole bill. Turn on divisions with no member entry to include questions where the House lists neither a vote nor a pairing for that MP.
 <!-- /coolcode:guide -->
 
 ## Records and interpretation
@@ -18,7 +18,11 @@ Initial coverage includes the complete first session of the 45th Parliament thro
 
 Edit `config/coverage.json` to append an official session such as `44-1`; retain earlier sessions. Increase `recheck_recent` to reread a larger correction window, or set it above the number of divisions in a session for a full recheck. The collector also refetches changed division headers and all new divisions. It validates each roll call before replacing saved data and fails if a previously saved division goes missing from an index. Git history retains earlier captures. Visitors can search the entire snapshot without editing configuration.
 
-For a crawlable saved record, add an entry under `examples` with a unique lowercase slug, title, session and either an official numeric `member` ID or a `bill` code. Saved pages use the same captured records as search. To feature the example in the hub, add its title and existing results path to the use_cases list in tool.json, then synchronize the hub catalogue. The child sitemap includes every generated example.
+The daily build publishes one linked summary per House person ID and session under `results/`. The newest recorded riding in each session determines its directory listing. Existing featured URLs remain stable. Totals use all session questions as the denominator. The interactive search spans the saved sessions and can narrow the questions. The expense links send only a public member name and riding when opened. Expense reporting periods are independent of vote dates and some members may lack matching disclosures.
+
+The same build writes `data/members.json` with a `profiles` array of [numeric House person ID, name, riding, province or territory, caucus], copied from the validated division snapshot. One ID can have several profiles. Member Ledger uses this compact directory for matching. Never assume names alone identify a unique MP.
+
+To feature a saved record, add an entry under `examples` with a unique lowercase slug, title, session and either an official numeric `member` ID or a `bill` code. Saved pages use the same captured records as search. To feature the example in the hub, add its title and existing results path to the use_cases list in tool.json, then synchronize the hub catalogue. The child sitemap includes every generated example.
 
 Run the following from the repository root.
 

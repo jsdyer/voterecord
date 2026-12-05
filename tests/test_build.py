@@ -38,6 +38,13 @@ class RecordTests(unittest.TestCase):
             extra=dict(slug='another-member',title='Another record',session='45-1',member=raw['profiles'][0][0])
             cfg['examples'].append(extra);path.write_text(json.dumps(cfg))
             build(root)
+            self.assertEqual(json.loads((root/'dist/data/members.json').read_text()), {'profiles':raw['profiles']})
+            pages=list((root/'dist/results').glob('*/index.html'))
+            keys={(raw['profiles'][i][0],v['session']) for v in raw['votes'] for roll in v['roll'] for i in roll}
+            self.assertGreaterEqual(len(pages),len(keys))
+            tako=(root/'dist/results/tako-van-popta-votes/index.html').read_text()
+            self.assertIn('memberledger/?name=Tako+Van+Popta&amp;riding=Langley+Township',tako)
+            self.assertIn('#mp=105811&amp;vote=Nay',tako)
             home=(root/'dist/index.html').read_text()
             self.assertIn('href="./results/another-member/"',home)
             self.assertIn('rel="canonical" href="https://coolcode.ca/voterecord/"',home)
