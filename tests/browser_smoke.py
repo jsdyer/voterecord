@@ -30,6 +30,8 @@ with tempfile.TemporaryDirectory() as temp:
             expect(page.locator('#district')).to_be_enabled()
             for i, tally in enumerate(['164 yea · 164 nay', '170 yea · 168 nay', '337 yea · 0 nay']):
                 page.locator('.finds a').nth(i).click()
+                # Hash navigation updates the roll call after the click returns.
+                expect(page.locator('#matches .tally')).to_have_count(1)
                 expect(page.locator('#matches .tally')).to_contain_text(tally)
                 expect(page.locator('#matches details[open] input')).to_be_visible()
             page.goto(base)
