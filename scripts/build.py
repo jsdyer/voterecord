@@ -7,7 +7,7 @@ import re
 import shutil
 import tempfile
 from xml.etree import ElementTree
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlencode
 
 from search_metadata import add_search_metadata
 from records import member_pages, directory_html, entry, example, record_html, snapshot_line
@@ -69,6 +69,26 @@ def render_page(page, tool, asset_prefix, datasets=()):
     if re.search(r"\{\{[A-Z_]+\}\}", page):
         raise ValueError("Unresolved template placeholder in web/index.html")
     return add_search_metadata(page, tool, category="ReferenceApplication", datasets=datasets)
+
+
+def division_highlights(votes):
+    chosen = {
+        94: 'The House split evenly on a Public Accounts committee report.',
+        50: 'The budgetary policy motion passed by two votes.',
+        26: 'Every recorded vote favoured Motion 7, an amendment to Bill C-5. This was a separate vote from final passage.',
+    }
+    by_number = {v['number']: v for v in votes if v['session'] == '45-1'}
+    cards = []
+    for number, text in chosen.items():
+        vote = by_number.get(number)
+        if not vote:
+            continue
+        yea, nay, paired = vote['totals']
+        target = '#' + urlencode(dict(q=f"45-1 #{number}", roll=1))
+        cards.append(f'<a href="{escape(target)}"><strong>{yea} yea, {nay} nay</strong> {text}'
+                     f'<small>{escape(vote["date"])} · Vote {number} · {paired} paired · Open roll call</small></a>')
+    return ('<section class="finds"><h2>Three House votes up close</h2><div>' + ''.join(cards) +
+            '</div></section>') if cards else ''
 
 
 def build(root=ROOT):
@@ -133,6 +153,7 @@ def build(root=ROOT):
         ElementTree.ElementTree(sitemap).write(stage / "sitemap.xml", encoding="utf-8", xml_declaration=True)
         links.append('<a href="./results/">Browse saved voting records</a>')
         page = page.replace("<!-- common-use-links -->", '<nav aria-label="Saved voting records">' + "".join(links) + "</nav>")
+        page = page.replace("<!-- divisions to explore -->", division_highlights(data["votes"]))
         page = page.replace("<!-- coverage -->", snapshot_line(data,status))
         page = page.replace("<!-- recent -->", "".join(entry(v) for v in data["votes"][:4]))
         dataset = {

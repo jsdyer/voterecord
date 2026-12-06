@@ -40,6 +40,14 @@ async function load() {
     filter = [...choices,"No entry"].includes(params.get("vote")) ? params.get("vote") : "";
     unlisted.checked = params.has("all") || filter === "No entry";
     limit = 8; render();
+    if (params.get("roll") === "1") {
+      const roll = byId("matches").querySelector("details.roll");
+      if (roll) {
+        roll.open = true;
+        roll.querySelector("summary").focus({preventScroll:true});
+        roll.closest("article").scrollIntoView();
+      }
+    }
   }
   function sync() {
     // Only put public identifiers and explicit motion filters in a shareable fragment.
@@ -182,6 +190,13 @@ async function load() {
   byId("filters").addEventListener("submit", event => event.preventDefault());
   byId("more").addEventListener("click", () => {limit+=16; render();});
   window.addEventListener("hashchange", () => {if (!location.hash || /^#(?:mp|riding|q)=/.test(location.hash)) restore();});
+  for (const link of document.querySelectorAll(".finds a")) {
+    link.addEventListener("click", event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || link.hash !== location.hash) return;
+      event.preventDefault();
+      restore();
+    });
+  }
   for (const link of document.querySelectorAll(".jump a[data-mp]")) {
     link.href = "#mp=" + link.dataset.mp;
     link.addEventListener("click", event => {

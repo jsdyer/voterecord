@@ -28,6 +28,12 @@ with tempfile.TemporaryDirectory() as temp:
             page.on('pageerror',lambda error:errors.append(str(error)))
             page.goto(base)
             expect(page.locator('#district')).to_be_enabled()
+            for i, tally in enumerate(['164 yea · 164 nay', '170 yea · 168 nay', '337 yea · 0 nay']):
+                page.locator('.finds a').nth(i).click()
+                expect(page.locator('#matches .tally')).to_contain_text(tally)
+                expect(page.locator('#matches details[open] input')).to_be_visible()
+            page.goto(base)
+            expect(page.locator('#district')).to_be_enabled()
             assert page.locator('#member-search').bounding_box()['y'] < 844
             page.locator('[data-mp="105811"]').click()
             expect(page.locator('#district')).to_have_value('105811')
