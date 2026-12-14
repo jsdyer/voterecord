@@ -1,4 +1,7 @@
-import {debateLink, choices, fold, decision, matches, memberProfiles, members, ridingMembers, source} from "./model.mjs";
+import {
+  compareDivisions, comparisonTotals, debateLink, choices, fold, decision, memberProfiles, members,
+  ridingMembers, searchScope, source, stageOf
+} from "./model.mjs?v=compare";
 const byId = id => document.getElementById(id);
 const make = (tag, value, cls) => {
   const e = document.createElement(tag);
@@ -12,18 +15,28 @@ async function load() {
   const {profiles, votes} = await response.json();
   const memberSelect = byId("district"), motion = byId("motion"), unlisted = byId("unlisted");
   const memberSearch = byId("member-search");
+  const session = byId("session"), related = byId("related"), scope = byId("bill-scope");
+  const compare = byId("compare"), partner = byId("partner"), secondSearch = byId("second-search");
+  const comparison = byId("comparison"), stage = byId("stage");
   const roster = members(profiles);
-  let billSession="", found, limit = 8, filter = "", linked = null, invalid = false;
+  const member = select => roster.find(m => String(m.id) === select.value);
+  const sessions = new Set(votes.map(v => v.session));
+  for (const id of sessions) session.add(new Option(id, id));
+  let found, limit = 8, filter = "", linked = null, invalid = false;
+  let stageName = "", result = "";
   const context = byId("context"), panel = byId("breakdown");
-  function options() {
-    const needle = fold(memberSearch.value);
-    const rows = roster.filter(m => linked ? linked.has(m.id) : fold([m.name, ...m.ridings].join(" ")).includes(needle));
-    found = rows.length;
-    memberSelect.replaceChildren(new Option(needle || linked ? `Choose a matching MP (${found})` : "All members", ""));
-    for (const m of rows) memberSelect.add(new Option(`${m.name} — ${[...m.ridings].join(" / ")}`, m.id));
-    if ((needle || linked) && found === 1) memberSelect.selectedIndex = 1;
+  function options(second = false) {
+    const select = second ? partner : memberSelect;
+    const needle = fold(second ? secondSearch.value : memberSearch.value);
+    const riding = !second && linked;
+    const rows = roster.filter(m => riding ? riding.has(m.id) : fold([m.name, ...m.ridings].join(" ")).includes(needle));
+    if (!second) found = rows.length;
+    const prompt = needle || riding ? `Choose a matching MP (${rows.length})` : second ? "Choose another MP" : "All members";
+    select.replaceChildren(new Option(prompt, ""));
+    for (const m of rows) select.add(new Option(`${m.name} — ${[...m.ridings].join(" / ")}`, m.id));
+    if ((needle || riding) && rows.length === 1) select.selectedIndex = 1;
   }
-  motion.disabled = memberSelect.disabled = memberSearch.disabled = false;
+  motion.disabled = memberSelect.disabled = memberSearch.disabled = session.disabled = compare.disabled = false;
   function restore() {
     const params = new URLSearchParams(location.hash.slice(1));
     const riding = params.get("riding"), province = params.get("province");
@@ -37,7 +50,18 @@ async function load() {
       ? "No matching MP in these House records. Type a name above or reset the filters. Some representatives have no recorded entry here."
       : `${riding}, ${province} · ${found} ${found === 1 ? "MP appears" : "MPs appear"} in the saved rolls for this riding. Selecting a person follows their record across riding changes. Check Civic Lookup for current representation.`;
     motion.value = params.get("q") || "";
-    billSession = params.has("session") && /^[CS]-\d+$/.test(motion.value) ? params.get("session") : "";
+    const requested = params.get("session") || "";
+    // A link to a session outside this capture must never silently show others.
+    if (session.options.length > sessions.size + 1) session.remove(session.options.length - 1);
+    if (requested && !sessions.has(requested)) session.add(new Option("Session unavailable", requested));
+    session.value = requested;
+    related.checked = params.get("related") === "1";
+    compare.checked = params.has("compare");
+    secondSearch.value = "";
+    options(true);
+    partner.value = params.get("compare") || "";
+    result = ["agree","split","excluded"].includes(params.get("result")) ? params.get("result") : "";
+    stageName = params.get("stage") || "";
     filter = [...choices,"No entry"].includes(params.get("vote")) ? params.get("vote") : "";
     unlisted.checked = params.has("all") || filter === "No entry";
     limit = 8; render();
@@ -60,19 +84,26 @@ async function load() {
       params.set("province",previous.get("province") || "");
     }
     if (memberSelect.value) params.set("mp",memberSelect.value);
-    if (billSession) params.set("session",billSession);
+    if (compare.checked) params.set("compare", partner.value);
     if (motion.value) params.set("q",motion.value);
-    if (filter) params.set("vote",filter);
-    if (unlisted.checked && memberSelect.value) params.set("all","1");
+    if (!compare.checked && filter) params.set("vote",filter);
+    if (session.value) params.set("session",session.value);
+    if (related.checked) params.set("related","1");
+    if (compare.checked && stageName) params.set("stage",stageName);
+    if (compare.checked && result) params.set("result",result);
+    if (!compare.checked && unlisted.checked && memberSelect.value) params.set("all","1");
     history.replaceState(null,"",location.pathname + location.search + (params.size ? "#" + params : ""));
   }
+  function refresh() { limit=8; render(); sync(); }
   function button(parent,action) {
     const b = make("button"); b.type = "button";
-    b.addEventListener("click", () => {action(); limit=8; sync(); render();});
+    b.addEventListener("click", () => {action(); refresh();});
     parent.append(b); return b;
   }
   const topics = ["Housing","Budget","Immigration","Tariff","C-5",""].map(term => {
-    const b = button(byId("topics"), () => {motion.value=term; billSession=""; filter="";});
+    const b = button(byId("topics"), () => {
+      motion.value=term; filter=""; stageName=""; related.checked=false;
+    });
     b.textContent = term || "All topics"; return [term,b];
   });
   const counts = ["",...choices,"No entry"].map(label => {
@@ -82,10 +113,69 @@ async function load() {
     });
     return [label,b];
   });
-  function card(v, keys) {
+  const outcomes = {agree: "Agreements", split: "Disagreements", excluded: "Excluded"};
+  const comparisons = ["", ...Object.keys(outcomes)].map(key => {
+    const b = button(comparison.querySelector(".picks"), () => {result = key === result ? "" : key;});
+    return [key, b];
+  });
+  function compareRows(search, keys) {
+    const stages = new Map();
+    for (const v of search.rows) {
+      const name = stageOf(v, search.related.has(v));
+      stages.set(name,(stages.get(name) || 0) + 1);
+    }
+    stage.replaceChildren(new Option(`All questions (${search.rows.length})`, ""));
+    for (const [name,n] of stages) stage.add(new Option(`${name} (${n})`, name));
+    if (!stages.has(stageName)) stageName = "";
+    stage.value = stageName;
+    const rows = search.rows.filter(v => !stageName || stageOf(v,search.related.has(v)) === stageName);
+    const records = compareDivisions(rows, keys, memberProfiles(profiles,Number(partner.value)));
+    const totals = comparisonTotals(records);
+    byId("agreement").textContent = totals.joint
+      ? `Agreed on ${totals.agree} of ${totals.joint} joint votes`
+      : "No joint Yea or Nay votes";
+    byId("joint-count").textContent = `${totals.bothYea} both Yea · ${totals.bothNay} both Nay · ${totals.split} split · ${totals.excluded} excluded`;
+    for (const [key,b] of comparisons) {
+      b.textContent = `${outcomes[key] || "All"} · ${key ? totals[key] : rows.length}`;
+      b.setAttribute("aria-pressed", String(key === result));
+    }
+    const links = byId("pair-links");
+    links.replaceChildren();
+    const billSession = session.value || (sessions.size === 1 && sessions.values().next().value);
+    const bill = search.bill && billSession ? {bill:search.bill, session:billSession} : null;
+    for (const [i,mp] of [member(memberSelect), member(partner)].entries()) {
+      const stats = totals.members[i];
+      const box = make("div");
+      const speech = make("a", bill ? `Check remarks on ${bill.bill} · ${bill.session}` : "Check recent remarks in Hansard Lines");
+      speech.href = debateLink(mp.id,bill);
+      speech.setAttribute("aria-label", speech.textContent + " · " + mp.name);
+      box.append(make("strong", mp.name),make("span", `${stats.paired} paired · ${stats.missing} no entry`),speech);
+      links.append(box);
+    }
+    return records.filter(row => !result || result === row.result);
+  }
+  function card(v, keys, pair, isRelated) {
     const item = make("article");
-    item.append(make("p", `${v.date} · Division ${v.number} · Session ${v.session}`, "byline"), make("h3", v.subject));
-    if (keys) item.append(make("div", `Selected member · ${roster.find(m=>String(m.id)===memberSelect.value).name} · ${decision(v,keys) || "No entry in this division"}`, "member-vote"));
+    item.append(make("p", `${v.date} · Division ${v.number} · Session ${v.session}`, "byline"));
+    const stageLabel = stageOf(v, isRelated);
+    if (pair || isRelated || v.bill) item.append(make("p", stageLabel + (isRelated ? " · Title match only" : "") +
+      (pair ? " · " + ({agree:"Agreed",split:"Disagreed",excluded:"Excluded"})[pair.result] : ""), "motion-kind"));
+    item.append(make("h3", v.subject));
+    if (pair) {
+      const group = make("div", undefined, "side-by-side" + (pair.result === "split" ? " split-votes" : ""));
+      for (const [i, mp] of [member(memberSelect), member(partner)].entries()) {
+        const box = make("div",undefined,"member-vote");
+        box.append(make("span",mp.name),make("strong",pair.entries[i] || "No entry"));
+        if (/^[CS]-\d+$/.test(v.bill)) {
+          const debate = make("a", "Check remarks on " + v.bill);
+          debate.setAttribute("aria-label", `Check remarks on ${v.bill} · ${mp.name} · Session ${v.session}`);
+          debate.href = debateLink(mp.id,v);
+          box.append(debate);
+        }
+        group.append(box);
+      }
+      item.append(group);
+    } else if (keys) item.append(make("div", `Selected member · ${member(memberSelect).name} · ${decision(v,keys) || "No entry in this division"}`, "member-vote"));
     item.append(make("p", `House result · ${v.outcome} · ${v.totals[0]} yea · ${v.totals[1]} nay · ${v.totals[2]} paired`, "tally"));
     // Pairing is a separate flag and may overlap a vote.
     const [yea,nay] = v.totals;
@@ -138,7 +228,7 @@ async function load() {
     });
     const link = make("a","Official House division"); link.href = source(v);
     item.append(roll,link);
-    if (keys && /^[CS]-\d+$/.test(v.bill)) {
+    if (keys && !pair && /^[CS]-\d+$/.test(v.bill)) {
       const debate = make("a","Check this MP’s recent remarks on "+v.bill);
       debate.href=debateLink(memberSelect.value,v);
       item.append(" · ",debate);
@@ -147,13 +237,33 @@ async function load() {
   }
   function render() {
     const keys = memberSelect.value ? memberProfiles(profiles, Number(memberSelect.value)) : null;
-    unlisted.disabled = !keys;
-    const pending = Boolean((linked || memberSearch.value.trim()) && found && !keys);
-    const rows = invalid || !found || pending ? [] : matches(votes,motion.value,null,true).filter(v => !billSession || (v.session===billSession && v.bill===motion.value));
+    const second = compare.checked;
+    unlisted.disabled = !keys || second;
+    byId("single-only").hidden = second;
+    byId("second").hidden = !second;
+    let warning = "";
+    if (invalid || !found) warning = "No matching member. Try another name or reset filters.";
+    else if (!keys && (linked || memberSearch.value.trim() || second)) warning = "Choose a matching MP from the member list.";
+    else if (second && !partner.value) warning = "Choose a second MP in the saved records.";
+    else if (second && partner.value === memberSelect.value) warning = "Choose two different MPs to compare.";
+    const search = searchScope(votes,motion.value,session.value,related.checked);
+    const {rows,bill} = search;
+    scope.hidden = !bill;
+    if (bill) {
+      scope.querySelector("strong").textContent = `${bill} · ${search.official} with this House bill code`;
+      scope.querySelector("label").hidden = !search.related.size;
+      const procedure = [...search.related].every(v => stageOf(v,true) === "Related procedure");
+      scope.querySelector("span").textContent = procedure
+        ? `Include related procedural votes (${search.related.size} title matches)`
+        : `Include other motions mentioning ${bill} (${search.related.size})`;
+    }
     for (const [term,b] of topics) b.setAttribute("aria-pressed",String(fold(term)===fold(motion.value)));
-    panel.hidden = !keys;
+    panel.hidden = !keys || second;
+    comparison.hidden = !second || Boolean(warning);
     let selected = rows;
-    if (keys) {
+    if (warning) selected = [];
+    else if (second) selected = compareRows(search, keys);
+    else if (keys) {
       const results = rows.map(v => decision(v,keys) || "No entry");
       const visible = results.map(value => unlisted.checked || value !== "No entry");
       panel.querySelector("h3").textContent = memberSelect.selectedOptions[0].text;
@@ -161,7 +271,6 @@ async function load() {
       const speech = make("a","Read this MP’s recent speeches in Hansard Lines");
       speech.href=debateLink(memberSelect.value);
       expenses.replaceChildren();
-      if (billSession) expenses.append(make("small",motion.value+" · Session "+billSession+" only. Change the motion search to clear this restriction."));
       const seen = new Set();
       for (const index of keys) {
         const [, name, riding] = profiles[index];
@@ -182,26 +291,46 @@ async function load() {
       selected = rows.filter((v,i)=>visible[i] && results[i].includes(filter));
     }
     const shown = selected.slice(0,limit);
-    byId("status").textContent = invalid || !found ? "No matching member. Try another name or reset filters." : pending ? "Choose a matching MP from the member list." : selected.length ? `Showing ${shown.length} of ${selected.length} matching divisions` : "No matching divisions. Try another bill, motion or member.";
-    byId("matches").replaceChildren(...shown.map(v => card(v,keys)));
+    byId("status").textContent = warning || (selected.length ? `Showing ${shown.length} of ${selected.length} matching divisions`
+      : second && result && rows.length ? "No divisions match this comparison filter. Choose All to see every result."
+      : "No matching divisions. Try another bill, motion or member.");
+    byId("matches").replaceChildren(...shown.map(row => {
+      const v = second ? row.v : row;
+      return card(v, keys, second ? row : null, search.related.has(v));
+    }));
     byId("more").hidden = selected.length <= limit;
   }
+  stage.addEventListener("change", () => {stageName = stage.value; refresh();});
   byId("filters").addEventListener("input", event => {
-    if(event.target===motion)billSession="";
-    if (event.target === memberSelect && linked && memberSelect.value) {linked=null; context.hidden=true;}
-    if (event.target === memberSearch || (event.target === memberSelect && invalid)) {
+    const field = event.target;
+    if (field === motion || field === session) related.checked = false;
+    if ([motion,session,related].includes(field)) stageName = "";
+    if (field === memberSelect && linked && memberSelect.value) {linked=null; context.hidden=true;}
+    if (field === memberSearch || (field === memberSelect && invalid)) {
       linked=null; invalid=false; context.hidden=true;
-      if (event.target === memberSearch) options();
+      if (field === memberSearch) options();
     }
-    filter=""; limit=8; sync(); render();
+    if (field === secondSearch) options(true);
+    if (field === compare) { result = ""; stageName = ""; }
+    filter=""; refresh();
   });
   byId("filters").addEventListener("reset", event => {
-    event.preventDefault(); memberSearch.value=""; motion.value=""; unlisted.checked=false;
-    billSession=""; linked=null; invalid=false; context.hidden=true; filter=""; limit=8; options(); sync(); render();
+    event.preventDefault();
+    history.replaceState(null,"",location.pathname + location.search);
+    restore();
   });
   byId("filters").addEventListener("submit", event => event.preventDefault());
   byId("more").addEventListener("click", () => {limit+=16; render();});
-  window.addEventListener("hashchange", () => {if (!location.hash || /^#(?:mp|riding|q)=/.test(location.hash)) restore();});
+  window.addEventListener("hashchange", () => {
+    if (!location.hash || /^#(?:mp|riding|q|session|compare)=/.test(location.hash)) restore();
+  });
+  byId("compare-example").addEventListener("click", event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    location.hash = event.currentTarget.hash;
+    restore();
+    stage.focus();
+  });
   for (const link of document.querySelectorAll(".finds a")) {
     link.addEventListener("click", event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || link.hash !== location.hash) return;

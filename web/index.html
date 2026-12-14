@@ -3,31 +3,51 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="{{DESCRIPTION}}">
 <title>How Canadian MPs voted in the House of Commons · CoolCode</title>
-<link rel="icon" type="image/svg+xml" href="{{ASSET_PREFIX}}division.svg"><meta name="theme-color" content="#103c35"><link rel="stylesheet" href="{{ASSET_PREFIX}}style.css?v=division"><script type="module" src="{{ASSET_PREFIX}}app.mjs?v=division"></script>
+<link rel="icon" type="image/svg+xml" href="{{ASSET_PREFIX}}division.svg"><meta name="theme-color" content="#103c35"><link rel="stylesheet" href="{{ASSET_PREFIX}}style.css?v=compare"><script type="module" src="{{ASSET_PREFIX}}app.mjs?v=compare"></script>
 {{VISIT_COUNTER}}</head>
 <body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to content</a>
 <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source code</a></header>
 <main id="main">
 <div class="intro"><p class="eyebrow">House of Commons of Canada</p><h1>{{TITLE}}</h1><p class="lede">{{DESCRIPTION}}</p>{{COMMITMENTS}}</div>
 <section class="lookup" aria-labelledby="lookup-title"><h2 id="lookup-title">Look up a recorded vote</h2>
-<p>Search the whole House or pick an MP. Each vote covers one question, such as an amendment or final passage.</p>
+<p>Search the whole House, choose an MP or <a id="compare-example" href="#mp=105811&amp;compare=122428&amp;q=C-5&amp;session=45-1">compare Van Popta and Miedema on C-5</a>.</p>
 <p class="jump">Try <a href="./results/tako-van-popta-votes/" data-mp="105811">Tako Van Popta</a> · <a href="./results/halifax-west-mp-votes/" data-mp="109915">Lena Metlege Diab</a> · <a href="./results/#members">Browse MPs by riding</a></p>
 <form id="filters">
 <div class="controls"><label for="member-search">Find an MP or riding<input type="search" id="member-search" placeholder="e.g. Halifax West or Diab" disabled></label>
 <label for="motion">Bill, motion words or date<input type="search" id="motion" placeholder="e.g. C-5, housing or budget" disabled></label></div>
 <div id="topics" class="picks" aria-label="Example searches" role="group"></div>
+<div class="scope">
+<label class="member-choice" for="session">Session<select id="session" disabled><option value="">All saved sessions</option></select></label>
+<div id="bill-scope" hidden><strong></strong>
+<label><input id="related" type="checkbox"> <span></span></label></div>
+</div>
 <p id="context" role="status" hidden></p>
 <label class="member-choice" for="district">Member<select id="district" disabled><option value="">All members</option></select></label>
-<div class="extras"><label><input id="unlisted" type="checkbox" disabled> Include divisions where the selected MP has no entry</label><button id="clear" type="reset">Reset filters</button></div>
+<div class="extras"><label><input type="checkbox" id="compare" disabled> Compare two MPs</label>
+<label id="single-only"><input id="unlisted" type="checkbox" disabled> Include divisions where the selected MP has no entry</label><button id="clear" type="reset">Reset filters</button></div>
+<div id="second" hidden>
+<div class="controls">
+<label for="second-search">Find a second MP or riding<input type="search" id="second-search" placeholder="e.g. Miedema"></label>
+<label for="partner">Second member<select id="partner"><option value="">Choose another MP</option></select></label>
+</div>
+</div>
 </form><div id="coverage"><!-- coverage --></div>
 <!-- divisions to explore -->
+<section id="comparison" aria-label="Comparison of two MPs" hidden>
+<label class="member-choice" for="stage">Stage or question<select id="stage"></select></label>
+<h3 id="agreement" aria-live="polite"></h3>
+<p id="joint-count"></p>
+<div class="picks" role="group" aria-label="Filter compared divisions"></div>
+<div id="pair-links"></div>
+<small>Only Yea or Nay from both MPs counts toward agreement. A pairing flag or a missing entry excludes the division. Neither establishes attendance. Stage labels follow the motion wording. Hansard Lines covers recent tagged remarks only.</small>
+</section>
 <section id="breakdown" hidden aria-label="Member decisions"><h3></h3><div class="picks" role="group" aria-label="Filter matching decisions"></div><small>Select a count to filter. The gold line shows its share of all matching House questions. Paired MPs agree to sit out a vote. House records sometimes flag a pairing alongside a vote. No entry can include time outside office and tells us nothing about attendance.</small><p id="expenses"></p></section>
 <p id="status" role="status" aria-live="polite"></p><div id="matches"><!-- recent --></div><button id="more" hidden type="button">Show more votes</button>
 <noscript>Enable JavaScript to search all votes or use the saved records below.</noscript>
 </section>
 <section class="records"><h2>Saved voting records</h2><!-- common-use-links --></section>
 <section class="guide"><h2>Reading a division</h2><p>A recorded division lists how participating MPs voted on the specific question in the motion. An amendment, a procedural motion and final passage of the same bill are separate decisions. The House reports pairing separately and occasionally records both a vote and a pairing for one MP. A missing name alone does not establish absence, abstention or how an MP would have voted.</p>
-<p>Vote Record is an unofficial rendering of the <a href="https://www.ourcommons.ca/members/en/votes">House of Commons recorded votes</a>. Check the linked division for the original result and list of members. Filters run in this browser.</p>
+<p>Vote Record is an unofficial rendering of the <a href="https://www.ourcommons.ca/members/en/votes">House of Commons recorded votes</a>. Check the linked division for the original result and list of members. Filters run in this browser. The address includes your selected IDs, motion query and filters so you can share the view.</p>
 <p><a href="https://coolcode.ca/civiclookup/">Find your MP in Civic Lookup</a> · <a href="https://coolcode.ca/billclock/">Follow bill stages in Bill Clock</a> · <a href="https://coolcode.ca/ask/#recorded-votes">Ask the Record</a></p>
 </section></main>
 <footer><a href="https://www.ourcommons.ca/en/open-data">House open data</a> · <a href="https://www.ourcommons.ca/en/important-notices">House reproduction terms</a> · {{ISSUE_LINK}}</footer></body></html>

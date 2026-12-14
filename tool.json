@@ -1,7 +1,7 @@
 {
   "id": "voterecord",
   "title": "Vote Record",
-  "description": "See how your MP voted in Canada’s House of Commons. Search by riding, member or bill, open the official roll call and check recent speeches.",
+  "description": "Compare two MPs in Canada’s House of Commons or look up one member. Find disagreements by bill and stage, open the official roll call and check recent speeches.",
   "category": "explorers",
   "tags": [
     "Canada",
@@ -12,7 +12,8 @@
     "bills",
     "ridings",
     "recorded votes",
-    "how my MP voted"
+    "how my MP voted",
+    "compare MPs"
   ],
   "icon": "landmark",
   "url": "/voterecord/",

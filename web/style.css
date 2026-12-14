@@ -76,3 +76,38 @@ article h3{font-size:1.38rem;line-height:1.3}
 @media(max-width:31rem) {
   .finds a { border-top:1px solid var(--line); border-left:3px solid #175844; padding:.5rem .65rem; }
 }
+
+.scope{display:flex;align-items:center;gap:.6rem 1.4rem;flex-wrap:wrap}
+.scope .member-choice{margin:0}
+.scope select{min-height:2.8rem}
+#bill-scope label{display:block;padding:.35rem 0;cursor:pointer}
+#filters input[type=checkbox]{width:1.15rem;height:1.15rem;accent-color:var(--green);flex:none;vertical-align:middle}
+#filters .extras{margin-bottom:0;font-size:1rem}
+#second{padding-top:.9rem;border-top:1px solid #9eb5a7;margin-top:.9rem}
+#comparison{padding:1rem;background:#103c35;color:#f8fcf6;border-top:4px solid #ecb758;border-radius:.3rem}
+#comparison h3{font-size:1.6rem;color:white;margin-top:1rem}
+#comparison a{color:#ffda8b}
+#comparison :focus-visible{outline-color:#ffda8b}
+#comparison select,#comparison button{color:#103c35}
+#comparison .member-choice{max-width:25rem;margin:0}
+#comparison button[aria-pressed=true]{background:#ffda8b;color:#103c35}
+#comparison small{display:block;line-height:1.5;color:#d7e9df}
+#joint-count{margin:.35rem 0}
+#pair-links,.side-by-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:.9rem 0;overflow-wrap:anywhere}
+#pair-links>div{border-top:1px solid #749389;padding-top:.5rem}
+#pair-links span,.side-by-side span{display:block;font-size:.9rem}
+.side-by-side strong{display:block;font-size:1.15rem}
+.side-by-side .member-vote{margin:0}
+.side-by-side.split-votes .member-vote{background:#fff0d3;color:#643b11}
+.motion-kind{font-size:.93rem;font-weight:700;color:#865218;margin:.25rem 0}
+@media(max-width:620px){
+  .scope .member-choice{width:100%}
+  #pair-links{grid-template-columns:minmax(0,1fr)}
+  #filters .extras{align-items:center}
+  .side-by-side{gap:.4rem}
+  .side-by-side .member-vote{padding:.4rem}
+}
+
+#filters [hidden]{display:none}
+.lookup:has(#comparison:not([hidden])) .finds,
+.lookup:has(#bill-scope:not([hidden])) .finds{display:none}

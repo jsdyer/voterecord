@@ -29,12 +29,12 @@ def profile_links(record, selected, total):
     bars = []
     for label in ("Yea","Nay","Paired","No entry"):
         count = total-len(selected) if label=="No entry" else sum(label in choice for _,choice in selected)
-        query = urlencode(dict(mp=record["member"],vote=label))
+        query = urlencode(dict(mp=record["member"], vote=label, session=record["session"]))
         text = f'<a href="../../#{escape(query)}">{label}</a>' if count else label
         bars.append(f'<div><span>{text}</span><span class="track"><i style="width:{100*count/total:.3f}%"></i></span><b>{count}</b></div>')
     return (f'<section class="score"><h2>What the House recorded</h2>'
             f'<p>Each full bar represents all {total} questions in session {escape(record["session"])}. '
-            'Choose a label to explore that response across saved sessions. Paired MPs arrange to sit out a vote. The House sometimes flags a pairing alongside a vote. A missing entry alone cannot establish attendance.</p>'
+            'Choose a label to explore that response in this session. Paired MPs arrange to sit out a vote. The House sometimes flags a pairing alongside a vote. A missing entry alone cannot establish attendance.</p>'
             + ''.join(bars) + '</section>'
             + f'<p><a href="https://coolcode.ca/memberledger/?{escape(params)}">Search this MP’s expenses in Member Ledger</a>'
               ' · <a href="../">Browse MPs by riding</a></p>')
@@ -71,7 +71,7 @@ def example(record, data):
         outcomes = Counter(v['outcome'] for v,_ in selected)
         total = ', '.join(f'{n} {k.lower()}' for k,n in sorted(outcomes.items()))
         summary = f'The House recorded {len(selected)} divisions on {bill} in session {session}, from {selected[-1][0]["date"]} to {selected[0][0]["date"]} ({total}). Each entry shows the question put to the House and its own tally.'
-        query = urlencode({'q':bill})
+        query = urlencode({'q': bill, 'session': session})
     else:
         member = record['member']
         indexes = {i for i,profile in enumerate(data['profiles']) if profile[0] == member}
@@ -91,7 +91,7 @@ def example(record, data):
                    f'from {votes[-1]["date"]} to {votes[0]["date"]}. The House lists {counts["Yea"]} yea, '
                    f'{counts["Nay"]} nay and {counts["Paired"]} paired entries.'
                    + (f' {missing} divisions have no entry for this MP.' if missing else ''))
-        query = urlencode({'mp':member})
+        query = urlencode({'mp': member, 'session': session})
     return summary, query, selected
 
 

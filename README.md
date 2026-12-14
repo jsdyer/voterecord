@@ -3,7 +3,7 @@
 Search the [Canadian House of Commons voting record on CoolCode](https://coolcode.ca/voterecord/) by MP, riding, bill number, motion subject or division date. Open any result to see the participants and the original division. This unofficial browser tool runs its filters against a saved snapshot. It needs no API key or external geocoding.
 
 <!-- coolcode:guide -->
-Try **Tako Van Popta** or browse MPs by province and riding. Follow the expense link to search Member Ledger for the same name and riding. Try Housing or C-5, then select Yea, Nay or Paired to open the matching decisions. Open a division and filter its roll call by name, riding, province or caucus. The split bar compares yea on the left with nay on the right. Pairing is counted separately. Check the motion before interpreting an amendment as a vote on the whole bill. Turn on divisions with no member entry to include questions where the House lists neither a vote nor a pairing for that MP. Choose a member and open their recent remarks in Hansard Lines, or follow the bill link on a division to check for matching debate.
+Compare **Tako Van Popta** and **Shannon Miedema** on C-5 in session 45-1. Choose **Disagreements** to see three report-stage amendments. They both voted Yea on each part at third reading. The bill code selects 13 divisions. Include the two related procedural votes to see how the count changes. Agreement requires a Yea or Nay from each MP. Pairings and missing entries are separate and cannot establish attendance. Open the roll call to search by riding or caucus, check recent tagged remarks in Hansard Lines or switch to one MP for their Member Ledger expense link.
 <!-- /coolcode:guide -->
 
 ## Records and interpretation
@@ -14,11 +14,19 @@ The [House open-data catalogue](https://www.ourcommons.ca/en/open-data) links th
 
 Initial coverage includes the complete first session of the 45th Parliament through the latest captured vote. Routine refreshes add subsequent divisions as the House publishes them. Someone without an entry may not have held a seat on the vote date. The records cannot establish attendance, abstention or a member’s reasons. Voice votes do not supply a roll call. See the [Speaker’s reproduction terms](https://www.ourcommons.ca/en/important-notices).
 
+## Compare two MPs
+
+Open [Van Popta and Miedema on C-5](https://coolcode.ca/voterecord/#mp=105811&compare=122428&q=C-5&session=45-1) or choose **Compare two MPs** and select two different names. Each selection follows a House person ID across all its profiles. Change the topic, date, bill or session while keeping both members. The shareable address fragment carries IDs, search text and filters. Searches run locally. Sharing the address also shares the query.
+
+Each row reads both MPs from the same session and division. A joint vote requires an unpaired Yea or Nay from both MPs. Agreement counts two Yeas or two Nays. A pairing flag, including one alongside a vote, or a missing entry puts that division in **Excluded** once. The per-member counts can overlap. **Stage or question** groups the House wording using English patterns in `web/model.mjs`, with unmatched subjects under **Other question**. Read the full motion and check the official source. Agreement gives no evidence of motives.
+
+A bill number alone matches the official bill field. The optional title matches add other motions mentioning that exact code in the selected session or sessions. A longer phrase searches the motion, bill, date, session and division number. The 45-1 C-5 example has seven joint Yeas, three joint Nays and three disagreements (divisions [24](https://www.ourcommons.ca/members/en/votes/45/1/24), [25](https://www.ourcommons.ca/members/en/votes/45/1/25) and [29](https://www.ourcommons.ca/members/en/votes/45/1/29)). Adding the two votes on proceedings, 11 and 12, changes agreement from 10 of 13 to 12 of 15.
+
 ## Expand or customize
 
 Edit `config/coverage.json` to append an official session such as `44-1`; retain earlier sessions. Increase `recheck_recent` to reread a larger correction window, or set it above the number of divisions in a session for a full recheck. The collector also refetches changed division headers and all new divisions. It validates each roll call before replacing saved data and fails if a previously saved division goes missing from an index. Git history retains earlier captures. Visitors can search the entire snapshot without editing configuration.
 
-The daily build publishes one linked summary per House person ID and session under `results/`. The newest recorded riding in each session determines its directory listing. Existing featured URLs remain stable. Totals use all session questions as the denominator. The interactive search spans the saved sessions and can narrow the questions. The expense links send only a public member name and riding when opened. Expense reporting periods are independent of vote dates and some members may lack matching disclosures.
+The daily build publishes one linked summary per House person ID and session under `results/`. The newest recorded riding in each session determines its directory listing. Existing featured URLs remain stable. Totals use all session questions as the denominator. Links from saved results retain the session. Choose All saved sessions to widen the search. The expense links send only a public member name and riding when opened. Expense reporting periods are independent of vote dates and some members may lack matching disclosures.
 
 The same build writes `data/members.json` with a `profiles` array of [numeric House person ID, name, riding, province or territory, caucus], copied from the validated division snapshot. One ID can have several profiles. Member Ledger uses this compact directory for matching. Never assume names alone identify a unique MP.
 
@@ -47,4 +55,4 @@ the House PersonId, session and published bill number, e.g.
 Hansard Lines only checks tagged interventions in its recent English window.
 Returning with `#mp=30552&q=C-39&session=45-1&all=1` narrows results to exact
 bill and session fields and includes divisions with no entry for the MP.
-Editing the motion search clears that restriction. Read each motion separately.
+Editing the motion search keeps the session selection. Each bill-coded comparison row offers separate links to check both speakers. An empty recent window cannot establish that a member never addressed the bill.
