@@ -1,4 +1,4 @@
-import {choices, fold, decision, matches, memberProfiles, members, ridingMembers, source} from "./model.mjs";
+import {debateLink, choices, fold, decision, matches, memberProfiles, members, ridingMembers, source} from "./model.mjs";
 const byId = id => document.getElementById(id);
 const make = (tag, value, cls) => {
   const e = document.createElement(tag);
@@ -13,7 +13,7 @@ async function load() {
   const memberSelect = byId("district"), motion = byId("motion"), unlisted = byId("unlisted");
   const memberSearch = byId("member-search");
   const roster = members(profiles);
-  let found, limit = 8, filter = "", linked = null, invalid = false;
+  let billSession="", found, limit = 8, filter = "", linked = null, invalid = false;
   const context = byId("context"), panel = byId("breakdown");
   function options() {
     const needle = fold(memberSearch.value);
@@ -37,6 +37,7 @@ async function load() {
       ? "No matching MP in these House records. Type a name above or reset the filters. Some representatives have no recorded entry here."
       : `${riding}, ${province} · ${found} ${found === 1 ? "MP appears" : "MPs appear"} in the saved rolls for this riding. Selecting a person follows their record across riding changes. Check Civic Lookup for current representation.`;
     motion.value = params.get("q") || "";
+    billSession = params.has("session") && /^[CS]-\d+$/.test(motion.value) ? params.get("session") : "";
     filter = [...choices,"No entry"].includes(params.get("vote")) ? params.get("vote") : "";
     unlisted.checked = params.has("all") || filter === "No entry";
     limit = 8; render();
@@ -59,6 +60,7 @@ async function load() {
       params.set("province",previous.get("province") || "");
     }
     if (memberSelect.value) params.set("mp",memberSelect.value);
+    if (billSession) params.set("session",billSession);
     if (motion.value) params.set("q",motion.value);
     if (filter) params.set("vote",filter);
     if (unlisted.checked && memberSelect.value) params.set("all","1");
@@ -70,7 +72,7 @@ async function load() {
     parent.append(b); return b;
   }
   const topics = ["Housing","Budget","Immigration","Tariff","C-5",""].map(term => {
-    const b = button(byId("topics"), () => {motion.value=term; filter="";});
+    const b = button(byId("topics"), () => {motion.value=term; billSession=""; filter="";});
     b.textContent = term || "All topics"; return [term,b];
   });
   const counts = ["",...choices,"No entry"].map(label => {
@@ -136,13 +138,18 @@ async function load() {
     });
     const link = make("a","Official House division"); link.href = source(v);
     item.append(roll,link);
+    if (keys && /^[CS]-\d+$/.test(v.bill)) {
+      const debate = make("a","Check this MP’s recent remarks on "+v.bill);
+      debate.href=debateLink(memberSelect.value,v);
+      item.append(" · ",debate);
+    }
     return item;
   }
   function render() {
     const keys = memberSelect.value ? memberProfiles(profiles, Number(memberSelect.value)) : null;
     unlisted.disabled = !keys;
     const pending = Boolean((linked || memberSearch.value.trim()) && found && !keys);
-    const rows = invalid || !found || pending ? [] : matches(votes,motion.value,null,true);
+    const rows = invalid || !found || pending ? [] : matches(votes,motion.value,null,true).filter(v => !billSession || (v.session===billSession && v.bill===motion.value));
     for (const [term,b] of topics) b.setAttribute("aria-pressed",String(fold(term)===fold(motion.value)));
     panel.hidden = !keys;
     let selected = rows;
@@ -151,7 +158,10 @@ async function load() {
       const visible = results.map(value => unlisted.checked || value !== "No entry");
       panel.querySelector("h3").textContent = memberSelect.selectedOptions[0].text;
       const expenses = byId("expenses");
+      const speech = make("a","Read this MP’s recent speeches in Hansard Lines");
+      speech.href=debateLink(memberSelect.value);
       expenses.replaceChildren();
+      if (billSession) expenses.append(make("small",motion.value+" · Session "+billSession+" only. Change the motion search to clear this restriction."));
       const seen = new Set();
       for (const index of keys) {
         const [, name, riding] = profiles[index];
@@ -162,6 +172,7 @@ async function load() {
         link.href = "https://coolcode.ca/memberledger/?" + params;
         expenses.append(link);
       }
+      expenses.append(speech);
       for (const [label,b] of counts) {
         const total = label ? results.filter(value => value.includes(label)).length : visible.filter(Boolean).length;
         b.textContent = `${label || "All shown"} · ${total}`;
@@ -176,6 +187,7 @@ async function load() {
     byId("more").hidden = selected.length <= limit;
   }
   byId("filters").addEventListener("input", event => {
+    if(event.target===motion)billSession="";
     if (event.target === memberSelect && linked && memberSelect.value) {linked=null; context.hidden=true;}
     if (event.target === memberSearch || (event.target === memberSelect && invalid)) {
       linked=null; invalid=false; context.hidden=true;
@@ -185,7 +197,7 @@ async function load() {
   });
   byId("filters").addEventListener("reset", event => {
     event.preventDefault(); memberSearch.value=""; motion.value=""; unlisted.checked=false;
-    linked=null; invalid=false; context.hidden=true; filter=""; limit=8; options(); sync(); render();
+    billSession=""; linked=null; invalid=false; context.hidden=true; filter=""; limit=8; options(); sync(); render();
   });
   byId("filters").addEventListener("submit", event => event.preventDefault());
   byId("more").addEventListener("click", () => {limit+=16; render();});

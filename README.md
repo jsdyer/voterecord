@@ -3,7 +3,7 @@
 Search the [Canadian House of Commons voting record on CoolCode](https://coolcode.ca/voterecord/) by MP, riding, bill number, motion subject or division date. Open any result to see the participants and the original division. This unofficial browser tool runs its filters against a saved snapshot. It needs no API key or external geocoding.
 
 <!-- coolcode:guide -->
-Try **Tako Van Popta** or browse MPs by province and riding. Follow the expense link to search Member Ledger for the same name and riding. Try Housing or C-5, then select Yea, Nay or Paired to open the matching decisions. Open a division and filter its roll call by name, riding, province or caucus. The split bar compares yea on the left with nay on the right. Pairing is counted separately. Check the motion before interpreting an amendment as a vote on the whole bill. Turn on divisions with no member entry to include questions where the House lists neither a vote nor a pairing for that MP.
+Try **Tako Van Popta** or browse MPs by province and riding. Follow the expense link to search Member Ledger for the same name and riding. Try Housing or C-5, then select Yea, Nay or Paired to open the matching decisions. Open a division and filter its roll call by name, riding, province or caucus. The split bar compares yea on the left with nay on the right. Pairing is counted separately. Check the motion before interpreting an amendment as a vote on the whole bill. Turn on divisions with no member entry to include questions where the House lists neither a vote nor a pairing for that MP. Choose a member and open their recent remarks in Hansard Lines, or follow the bill link on a division to check for matching debate.
 <!-- /coolcode:guide -->
 
 ## Records and interpretation
@@ -38,3 +38,13 @@ python3 -m http.server --directory dist 8000
 ```
 
 The offline build writes to `dist/`. The refresh workflow runs daily at 08:41 UTC and supports manual dispatch. It commits verified data, then dispatches the Pages build; failed collections leave the previous site available. The source edition is the date of the latest division. The independent freshness probe uses `data/status.json` and its UTC `checked_at`. Enable GitHub Pages with GitHub Actions as the source; a successful main-branch Pages workflow deploys the validated build.
+
+## From motions to speeches
+
+Choose an MP, then follow their Hansard Lines link. A bill-specific link carries
+the House PersonId, session and published bill number, e.g.
+[Bill C-39](https://coolcode.ca/hansardlines/#mp=30552&bill=C-39&session=45-1).
+Hansard Lines only checks tagged interventions in its recent English window.
+Returning with `#mp=30552&q=C-39&session=45-1&all=1` narrows results to exact
+bill and session fields and includes divisions with no entry for the MP.
+Editing the motion search clears that restriction. Read each motion separately.

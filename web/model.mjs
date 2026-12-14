@@ -34,3 +34,12 @@ export function matches(votes, phrase, keys, includeUnlisted) {
 export function source(v) {
   return `https://www.ourcommons.ca/members/en/votes/${v.session.replace("-", "/")}/${v.number}`;
 }
+
+export function debateLink(member, division) {
+  const params = new URLSearchParams({mp:member});
+  if (division && /^[CS]-\d+$/.test(division.bill) && /^\d+-\d+$/.test(division.session)) {
+    params.set('bill',division.bill);
+    params.set('session',division.session);
+  }
+  return 'https://coolcode.ca/hansardlines/#'+params;
+}

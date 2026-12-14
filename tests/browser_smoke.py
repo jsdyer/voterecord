@@ -39,6 +39,7 @@ with tempfile.TemporaryDirectory() as temp:
             assert page.locator('#member-search').bounding_box()['y'] < 844
             page.locator('[data-mp="105811"]').click()
             expect(page.locator('#district')).to_have_value('105811')
+            assert page.locator('#expenses a[href$="/hansardlines/#mp=105811"]').count()==1
             assert 'memberledger/?name=Tako+Van+Popta' in page.locator('#expenses a').first.get_attribute('href')
             page.goto(base+'results/tako-van-popta-votes/')
             page.locator('.score a',has_text='Nay').click()

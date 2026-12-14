@@ -31,3 +31,9 @@ test("C-5 and #5 do not match C-50 or #54",()=>{
   assert.equal(matches(votes,"#5",null,false).length,0);
   assert.equal(matches([{...votes[0],subject:"Bill C-50",bill:"C-50"}],"C-5",null,false).length,0);
 });
+
+import {debateLink} from "../web/model.mjs";
+test("member and bill links keep session and reject prose",()=>{
+  assert.equal(debateLink(30552,{bill:"C-39",session:"45-1"}),"https://coolcode.ca/hansardlines/#mp=30552&bill=C-39&session=45-1");
+  assert.equal(debateLink(30552,{bill:"Budget",session:"45-1"}),"https://coolcode.ca/hansardlines/#mp=30552");
+});
