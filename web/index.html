@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="{{DESCRIPTION}}">
 <title>How Canadian MPs voted in the House of Commons · CoolCode</title>
-<link rel="icon" type="image/svg+xml" href="{{ASSET_PREFIX}}division.svg"><meta name="theme-color" content="#103c35"><link rel="stylesheet" href="{{ASSET_PREFIX}}style.css?v=compare"><script type="module" src="{{ASSET_PREFIX}}app.mjs?v=compare"></script>
+<link rel="icon" type="image/svg+xml" href="{{ASSET_PREFIX}}division.svg"><meta name="theme-color" content="#103c35"><link rel="stylesheet" href="{{ASSET_PREFIX}}style.css?v=ridings-1"><script type="module" src="{{ASSET_PREFIX}}app.mjs?v=ridings-1"></script>
 {{VISIT_COUNTER}}</head>
 <body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to content</a>
 <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source code</a></header>
@@ -41,6 +41,7 @@
 <div id="pair-links"></div>
 <small>Only Yea or Nay from both MPs counts toward agreement. A pairing flag or a missing entry excludes the division. Neither establishes attendance. Stage labels follow the motion wording. Hansard Lines covers recent tagged remarks only.</small>
 </section>
+<aside id="elections" aria-label="Federal election links" hidden></aside>
 <section id="breakdown" hidden aria-label="Member decisions"><h3></h3><div class="picks" role="group" aria-label="Filter matching decisions"></div><small>Select a count to filter. The gold line shows its share of all matching House questions. Paired MPs agree to sit out a vote. House records sometimes flag a pairing alongside a vote. No entry can include time outside office and tells us nothing about attendance.</small><p id="expenses"></p></section>
 <p id="status" role="status" aria-live="polite"></p><div id="matches"><!-- recent --></div><button id="more" hidden type="button">Show more votes</button>
 <noscript>Enable JavaScript to search all votes or use the saved records below.</noscript>

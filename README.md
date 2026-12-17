@@ -4,11 +4,12 @@ Search the [Canadian House of Commons voting record on CoolCode](https://coolcod
 
 <!-- coolcode:guide -->
 Compare **Tako Van Popta** and **Shannon Miedema** on C-5 in session 45-1. Choose **Disagreements** to see three report-stage amendments. They both voted Yea on each part at third reading. The bill code selects 13 divisions. Include the two related procedural votes to see how the count changes. Agreement requires a Yea or Nay from each MP. Pairings and missing entries are separate and cannot establish attendance. Open the roll call to search by riding or caucus, check recent tagged remarks in Hansard Lines or switch to one MP for their Member Ledger expense link.
+Open **Candidates, turnout and census** below a matched MP for the riding’s April 2025 result. Compare elections on the same map in Ballot History. When two MPs appear in a riding, choose a person before reading the votes.
 <!-- /coolcode:guide -->
 
 ## Records and interpretation
 
-Civic Lookup links by official person ID (`#mp=122428&q=C-5`) or by riding and province (`#riding=Halifax&province=Nova+Scotia`). Riding matches ignore case, accents and punctuation. Multiple distinct IDs require a choice. A single match opens that person’s full saved history. Neither case confirms current office. The address fragment follows selected members and issues.
+Civic Lookup links by official person ID (`#mp=122428&q=C-5`) or by a 2025 district scoped to session 45-1 (`#district=12006&session=45-1`). Older links still work by riding and province (`#riding=Halifax&province=Nova+Scotia`). Riding matches ignore case, accents and punctuation. Multiple distinct IDs require a choice. A single match opens that person’s full saved history. Neither case confirms current office. The address fragment follows selected members and issues.
 
 The [House open-data catalogue](https://www.ourcommons.ca/en/open-data) links the [official votes](https://www.ourcommons.ca/members/en/votes). The collector reads the session index at `/members/en/votes/xml?parlSession=45-1` and the participant lists at `/members/en/votes/45/1/{division}/xml` on www.ourcommons.ca. All saved yea, nay and paired counts must agree with the House tally. The roll calls retain the official person ID and each participating member’s riding, province or territory and caucus as listed on that division.
 
@@ -56,3 +57,11 @@ Hansard Lines only checks tagged interventions in its recent English window.
 Returning with `#mp=30552&q=C-39&session=45-1&all=1` narrows results to exact
 bill and session fields and includes divisions with no entry for the MP.
 Editing the motion search keeps the session selection. Each bill-coded comparison row offers separate links to check both speakers. An empty recent window cannot establish that a member never addressed the bill.
+
+## From the House to the ballot
+
+[Halifax](https://coolcode.ca/voterecord/#district=12006&session=45-1) links federal district 12006 to House session 45-1. The House lists riding names and provinces. Each saved participant must match exactly one district after folding accents, case and punctuation. A district with no matching member still offers the election profile. Ambiguous links, unknown district codes and unsupported sessions never select another riding. Each election card links to Civic Lookup for candidates and census figures and Ballot History for estimated 2021 votes on the 2025 boundaries.
+
+The April 28, 2025 turnout and lead in votes come from [Elections Canada tables 11 and 12](https://www.elections.ca/content.aspx?dir=rep%2Foff%2F45gedata&document=summary&lang=e&section=res) via Civic Lookup’s checked election snapshot. The lead is the difference between the two largest candidate counts. Terrebonne’s original count carries an annulment warning. Results describe the general election and exclude later by-elections.
+
+Run `python3 scripts/election_map.py ../civiclookup/web/data/election-2025.json --check` with the two projects side by side. Omit `--check` to regenerate the compact district module after reviewing a source change. Check the 343 codes, pinned table checksums, valid vote totals and any new House district names before adopting another edition.

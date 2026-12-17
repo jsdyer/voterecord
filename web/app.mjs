@@ -1,3 +1,5 @@
+import {districts} from './election-map.mjs';
+import {indexDistricts,districtAt} from './election.mjs';
 import {
   compareDivisions, comparisonTotals, debateLink, choices, fold, decision, memberProfiles, members,
   ridingMembers, searchScope, source, stageOf
@@ -19,6 +21,39 @@ async function load() {
   const compare = byId("compare"), partner = byId("partner"), secondSearch = byId("second-search");
   const comparison = byId("comparison"), stage = byId("stage");
   const roster = members(profiles);
+  const geography = indexDistricts(districts,profiles,votes);
+  let incoming = null;
+  function showElections() {
+    const panel=byId("elections");
+    panel.replaceChildren();
+    panel.hidden=true;
+    if(invalid || compare.checked || (session.value && session.value!=="45-1"))return;
+    const matches=incoming ? [incoming] : geography.byMember.get(Number(memberSelect.value));
+    if(!matches)return;
+    for(const d of matches) {
+      const box=make("div");
+      const votes=d.margin.toLocaleString("en-CA")+(d.margin===1?" vote":" votes");
+      box.append(make("strong",d.name+" · "+d.province+" · "+d.id));
+      box.append(make("p","April 2025 election · "+d.turnout.toFixed(1)+"% turnout · Lead of "+votes+"."));
+      const links=make("div");
+      const profile=make("a","Candidates, turnout and census →");
+      profile.href="https://coolcode.ca/civiclookup/#riding="+d.id;
+      const comparison=make("a","Compare 2021 and 2025 on the same map →");
+      comparison.href="https://coolcode.ca/ballothistory/boundaries/?id="+d.id;
+      for(const a of [profile,comparison])a.referrerPolicy="no-referrer";
+      links.append(profile,comparison);
+      box.append(links);
+      if(d.id==="24073") {
+        const warning=make("a","This result was annulled. Read the Elections Canada notice.");
+        warning.href="https://www.elections.ca/content.aspx?dir=pre&document=feb1326&lang=e&section=med";
+        warning.referrerPolicy="no-referrer";
+        box.prepend(warning);
+      }
+      panel.append(box);
+    }
+    panel.append(make("small","Figures from Elections Canada. MP matching uses riding name and province in House session 45-1. Members can change between elections."));
+    panel.hidden=false;
+  }
   const member = select => roster.find(m => String(m.id) === select.value);
   const sessions = new Set(votes.map(v => v.session));
   for (const id of sessions) session.add(new Option(id, id));
@@ -39,14 +74,21 @@ async function load() {
   motion.disabled = memberSelect.disabled = memberSearch.disabled = session.disabled = compare.disabled = false;
   function restore() {
     const params = new URLSearchParams(location.hash.slice(1));
-    const riding = params.get("riding"), province = params.get("province");
-    linked = params.has("riding") && !params.has("mp") ? ridingMembers(profiles,riding,province) : null;
-    memberSearch.value = linked ? riding : "";
+    const districtLink=params.has("district");
+    incoming=districtAt(params,geography);
+    const riding = incoming?.name || params.get("riding"), province = incoming?.province || params.get("province");
+    linked = districtLink ? (incoming?.members || new Set())
+      : params.has("riding") && !params.has("mp") ? ridingMembers(profiles,riding,province) : null;
+    memberSearch.value = linked ? riding || "" : "";
     options();
     if (params.has("mp")) memberSelect.value = params.get("mp");
-    invalid = params.has("mp") && !memberSelect.value;
+    invalid = districtLink ? !incoming : params.has("mp") && !memberSelect.value;
     context.hidden = !linked && !invalid;
-    context.textContent = invalid || !found
+    context.textContent = districtLink && !incoming
+      ? "This link needs one known 2025 federal district and House session 45-1. Reset the filters to search."
+      : districtLink && !found
+      ? riding+" · No matching member entry for this riding in session 45-1. A renamed district or a missing roll call can prevent a match."
+      : invalid || !found
       ? "No matching MP in these House records. Type a name above or reset the filters. Some representatives have no recorded entry here."
       : `${riding}, ${province} · ${found} ${found === 1 ? "MP appears" : "MPs appear"} in the saved rolls for this riding. Selecting a person follows their record across riding changes. Check Civic Lookup for current representation.`;
     motion.value = params.get("q") || "";
@@ -79,11 +121,13 @@ async function load() {
     if (invalid) return;
     const previous = new URLSearchParams(location.hash.slice(1));
     const params = new URLSearchParams();
-    if (linked && !memberSelect.value) {
+    if (incoming && linked) {
+      params.set("district",incoming.id);
+    } else if (linked && !memberSelect.value) {
       params.set("riding",previous.get("riding") || "");
       params.set("province",previous.get("province") || "");
     }
-    if (memberSelect.value) params.set("mp",memberSelect.value);
+    if (memberSelect.value && !incoming) params.set("mp",memberSelect.value);
     if (compare.checked) params.set("compare", partner.value);
     if (motion.value) params.set("q",motion.value);
     if (!compare.checked && filter) params.set("vote",filter);
@@ -236,6 +280,7 @@ async function load() {
     return item;
   }
   function render() {
+    showElections();
     const keys = memberSelect.value ? memberProfiles(profiles, Number(memberSelect.value)) : null;
     const second = compare.checked;
     unlisted.disabled = !keys || second;
@@ -305,9 +350,16 @@ async function load() {
     const field = event.target;
     if (field === motion || field === session) related.checked = false;
     if ([motion,session,related].includes(field)) stageName = "";
-    if (field === memberSelect && linked && memberSelect.value) {linked=null; context.hidden=true;}
+    if(field===session && incoming && session.value!=="45-1"){
+      incoming=null; linked=null; context.hidden=true;
+      const keep=memberSelect.value;
+      memberSearch.value=""; options(); memberSelect.value=keep;
+    }
+    if (field === memberSelect && linked && memberSelect.value) {
+      incoming=null;linked=null;context.hidden=true;
+    }
     if (field === memberSearch || (field === memberSelect && invalid)) {
-      linked=null; invalid=false; context.hidden=true;
+      incoming=null; linked=null; invalid=false; context.hidden=true;
       if (field === memberSearch) options();
     }
     if (field === secondSearch) options(true);
@@ -322,7 +374,7 @@ async function load() {
   byId("filters").addEventListener("submit", event => event.preventDefault());
   byId("more").addEventListener("click", () => {limit+=16; render();});
   window.addEventListener("hashchange", () => {
-    if (!location.hash || /^#(?:mp|riding|q|session|compare)=/.test(location.hash)) restore();
+    if (!location.hash || /^#(?:district|mp|riding|q|session|compare)=/.test(location.hash)) restore();
   });
   byId("compare-example").addEventListener("click", event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
