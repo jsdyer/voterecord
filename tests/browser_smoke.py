@@ -42,6 +42,13 @@ with tempfile.TemporaryDirectory() as temp:
             assert page.locator('#expenses a[href$="/hansardlines/#mp=105811"]').count()==1
             assert 'memberledger/?name=Tako+Van+Popta' in page.locator('#expenses a').first.get_attribute('href')
             page.goto(base+'results/tako-van-popta-votes/')
+            compare = page.locator('.riding-links a[href*="compare="]').first
+            paired = compare.get_attribute("href").split("compare=")[1].split("&")[0]
+            compare.click()
+            expect(page.locator("#district")).to_have_value("105811")
+            expect(page.locator("#partner")).to_have_value(paired)
+            expect(page.locator("#compare")).to_be_checked()
+            page.goto(base+'results/tako-van-popta-votes/')
             page.locator('.score a',has_text='Nay').click()
             expect(page.locator('#matches article').first).to_contain_text('Tako Van Popta · Nay')
             page.locator('#clear').click()

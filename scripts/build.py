@@ -10,7 +10,7 @@ from xml.etree import ElementTree
 from urllib.parse import urlsplit, urlencode
 
 from search_metadata import add_search_metadata
-from records import member_pages, directory_html, entry, example, record_html, snapshot_line
+from records import member_pages, riding_links, directory_html, entry, example, record_html, snapshot_line
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -118,6 +118,7 @@ def build(root=ROOT):
         (stage / "data/members.json").write_text(json.dumps({"profiles": data["profiles"]},
             ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
         members = member_pages(data, common)
+        neighbours = riding_links(members)
         by_key = {(m["member"], m["session"]): m for m in members}
         featured = {r["slug"] for r in common}
         pages = [dict(by_key[r["member"],r["session"]], **r) if "member" in r else r for r in common]
@@ -133,7 +134,7 @@ def build(root=ROOT):
             description, _, _ = example(spec, data)
             preset = dict(tool, title=spec["title"], description=description,
                           url=f'{result_path}{slug}/')
-            (directory / "index.html").write_text(render_page(record_html(spec, data, status), preset, "../../"), encoding="utf-8")
+            (directory / "index.html").write_text(render_page(record_html(spec, data, status, neighbours.get(slug, '')), preset, "../../"), encoding="utf-8")
             urls.append(preset["url"])
             if slug in featured:
                 links.append(f'<a href="./results/{slug}/">{escape(spec["title"])}</a>')

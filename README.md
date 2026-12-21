@@ -17,6 +17,8 @@ Initial coverage includes the complete first session of the 45th Parliament thro
 
 ## Compare two MPs
 
+Individual MP records link to the previous and next entries in riding order within the same province or territory and session, when available. Follow the riding to open the other record or choose the comparison link to load both House member IDs.
+
 Open [Van Popta and Miedema on C-5](https://coolcode.ca/voterecord/#mp=105811&compare=122428&q=C-5&session=45-1) or choose **Compare two MPs** and select two different names. Each selection follows a House person ID across all its profiles. Change the topic, date, bill or session while keeping both members. The shareable address fragment carries IDs, search text and filters. Searches run locally. Sharing the address also shares the query.
 
 Each row reads both MPs from the same session and division. A joint vote requires an unpaired Yea or Nay from both MPs. Agreement counts two Yeas or two Nays. A pairing flag, including one alongside a vote, or a missing entry puts that division in **Excluded** once. The per-member counts can overlap. **Stage or question** groups the House wording using English patterns in `web/model.mjs`, with unmatched subjects under **Other question**. Read the full motion and check the official source. Agreement gives no evidence of motives.

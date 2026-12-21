@@ -8,10 +8,26 @@ from xml.etree import ElementTree as ET
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from build import ROOT, build
 from refresh import read_participants
-from records import example
+from records import example, riding_links
 
 
 class RecordTests(unittest.TestCase):
+    def test_links_follow_riding_order_in_one_session_and_province(self):
+        members = [dict(member=i, name="Name & Co", slug=f"saved-{i}", riding=riding,
+                        session=session, province=province)
+                   for i, (riding, session, province) in enumerate([
+                       ("B", "45-1", "BC"), ("A", "45-1", "BC"), ("C", "45-1", "BC"),
+                       ("A", "44-1", "BC"), ("A", "45-1", "ON")], 1)]
+        links = riding_links(members)
+        self.assertEqual(set(links), {"saved-1", "saved-2", "saved-3"})
+        middle = links["saved-1"]
+        self.assertIn('href="../saved-2/"', middle)
+        self.assertIn('#mp=1&amp;compare=3&amp;session=45-1', middle)
+        self.assertIn("Name &amp; Co", middle)
+        self.assertNotIn("compare=1", middle)
+        self.assertNotIn("saved-4", middle)
+        self.assertNotIn("saved-5", middle)
+
     def test_source_matches_each_of_three_categories_and_unique_entries(self):
         data=json.loads((ROOT/'web/data/divisions.json').read_text())
         status=json.loads((ROOT/'web/data/status.json').read_text())
@@ -46,6 +62,8 @@ class RecordTests(unittest.TestCase):
             self.assertIn('memberledger/?name=Tako+Van+Popta&amp;riding=Langley+Township',tako)
             self.assertIn('#mp=105811&amp;vote=Nay&amp;session=45-1',tako)
             self.assertIn('#mp=105811&amp;session=45-1',tako)
+            self.assertIn('class="riding-links"',tako)
+            self.assertIn('#mp=105811&amp;compare=',tako)
             bill=(root/'dist/results/bill-c5-building-canada-act-votes/index.html').read_text()
             self.assertIn('#q=C-5&amp;session=45-1',bill)
             home=(root/'dist/index.html').read_text()

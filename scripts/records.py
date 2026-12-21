@@ -1,5 +1,5 @@
 """Render public, crawlable examples directly from the validated vote snapshot."""
-from collections import Counter
+from collections import Counter, defaultdict
 from html import escape
 from urllib.parse import urlencode
 
@@ -20,6 +20,29 @@ def member_pages(data, featured):
                     slug=f"mp-{member}-{session}", title=f"How {name} voted · {riding} · {session}"))
                 pages[key] = dict(record, name=name, riding=riding, province=province)
     return sorted(pages.values(), key=lambda r: (r["province"], r["riding"], r["name"], r["session"]))
+
+
+def riding_links(members):
+    """Use published record slugs and the same House session as each comparison."""
+    groups = defaultdict(list)
+    for member in members:
+        groups[member["session"], member["province"]].append(member)
+    links = {}
+    for (session, province), group in groups.items():
+        group.sort(key=lambda r: (r["riding"].casefold(), r["name"].casefold(), r["member"]))
+        for i, member in enumerate(group):
+            items = []
+            for other in group[max(0, i-1):i] + group[i+1:i+2]:
+                query = urlencode(dict(mp=member["member"], compare=other["member"], session=session))
+                name = escape(other["name"])
+                label = escape(other["riding"]) + " · " + name
+                items.append(f'<li><a href="../{escape(other["slug"])}/">{label}</a> · '
+                             f'<a href="../../#{escape(query)}">Compare votes with {name}</a></li>')
+            if items:
+                links[member["slug"]] = (
+                    f'<nav class="riding-links" aria-label="Other MPs by riding"><h2>More voting records in {escape(province)}</h2>'
+                    f'<p>Session {escape(session)} · Alphabetical by riding</p><ul>{"".join(items)}</ul></nav>')
+    return links
 
 
 def profile_links(record, selected, total):
@@ -95,7 +118,7 @@ def example(record, data):
     return summary, query, selected
 
 
-def record_html(record, data, status):
+def record_html(record, data, status, related=""):
     description, query, selected = example(record, data)
     cards = ''.join(entry(v,choice) for v,choice in selected[:12])
     profile = profile_links(record, selected, sum(v["session"] == record["session"] for v in data["votes"]))
@@ -104,7 +127,7 @@ def record_html(record, data, status):
 <meta name="description" content="{{{{DESCRIPTION}}}}"><title>{{{{TITLE}}}} · CoolCode</title><link rel="icon" type="image/svg+xml" href="{{{{ASSET_PREFIX}}}}division.svg"><meta name="theme-color" content="#103c35"><link rel="stylesheet" href="{{{{ASSET_PREFIX}}}}style.css?v=division">{{{{VISIT_COUNTER}}}}</head>
 <body data-tool-id="{{{{TOOL_ID}}}}"><a class="skip" href="#main">Skip to content</a><header><a href="../../">← Vote Record</a><a href="{{{{SOURCE_URL}}}}">Source code</a></header>
 <main id="main"><div class="intro"><p class="eyebrow">House of Commons voting record</p><h1>{{{{TITLE}}}}</h1><p class="summary">{escape(description)}</p>{{{{COMMITMENTS}}}}</div>
-{profile}<section><h2>{section}</h2><p>{snapshot_line(data,status)}</p><p><a href="../../#{escape(query)}">Open this search in Vote Record</a></p>{cards}</section>
+{profile}{related}<section><h2>{section}</h2><p>{snapshot_line(data,status)}</p><p><a href="../../#{escape(query)}">Open this search in Vote Record</a></p>{cards}</section>
 <section class="guide"><h2>About this record</h2><p>Each entry links to the official division. A yea or nay applies to the question as worded, which may be an amendment or a procedural motion. Pairing is a separate flag and can accompany a vote in the House files. A missing entry does not establish absence or abstention.</p>
 <p><a href="https://coolcode.ca/civiclookup/">Find an MP by riding</a> · <a href="https://coolcode.ca/billclock/">Trace a bill’s stages</a> · <a href="https://coolcode.ca/ask/#recorded-votes">Ask the Record</a></p></section></main>
 <footer>Unofficial · <a href="https://www.ourcommons.ca/en/open-data">House open data</a> · <a href="https://www.ourcommons.ca/en/important-notices">Reproduction terms</a> · {{{{ISSUE_LINK}}}}</footer></body></html>'''

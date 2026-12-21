@@ -117,3 +117,8 @@ article h3{font-size:1.38rem;line-height:1.3}
 #elections>div>div{display:flex;flex-wrap:wrap;column-gap:1.1rem}
 #elections a{display:block;padding:.4rem 0;font-weight:650}
 #elections small{display:block;margin-top:.3rem}
+
+.riding-links{display:block;margin:1rem 0;padding:1rem;background:#fff;border-left:4px solid #206254;overflow-wrap:anywhere}
+.riding-links h2,.riding-links p{margin:0 0 .5rem}
+.riding-links ul{padding:0;margin:0;list-style:none}
+.riding-links li{padding:.36rem 0}
