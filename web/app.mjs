@@ -1,3 +1,4 @@
+import {setupBench} from './bench.mjs';
 import {districts} from './election-map.mjs';
 import {indexDistricts,districtAt} from './election.mjs';
 import {
@@ -402,5 +403,6 @@ async function load() {
     });
   }
   restore();
+  setupBench(profiles, votes, memberSelect);
 }
 load().catch(() => {byId("status").textContent="The search data could not be loaded. The saved voting records below remain available.";});

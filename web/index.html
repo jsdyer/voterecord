@@ -3,12 +3,44 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="{{DESCRIPTION}}">
 <title>How Canadian MPs voted in the House of Commons · CoolCode</title>
-<link rel="icon" type="image/svg+xml" href="{{ASSET_PREFIX}}division.svg"><meta name="theme-color" content="#103c35"><link rel="stylesheet" href="{{ASSET_PREFIX}}style.css?v=ridings-1"><script type="module" src="{{ASSET_PREFIX}}app.mjs?v=ridings-1"></script>
+<link rel="icon" type="image/svg+xml" href="{{ASSET_PREFIX}}division.svg"><meta name="theme-color" content="#103c35"><link rel="stylesheet" href="{{ASSET_PREFIX}}style.css?v=bench-1"><script type="module" src="{{ASSET_PREFIX}}app.mjs?v=bench-1"></script>
 {{VISIT_COUNTER}}</head>
 <body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to content</a>
 <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source code</a></header>
 <main id="main">
 <div class="intro"><p class="eyebrow">House of Commons of Canada</p><h1>{{TITLE}}</h1><p class="lede">{{DESCRIPTION}}</p>{{COMMITMENTS}}</div>
+<section id="you-be-the-mp" aria-labelledby="bench-title" hidden>
+<div class="bench-bar">
+<div><h2 id="bench-title">You be the MP</h2>
+<p>Vote on real motions. Then compare with an MP.</p></div>
+<button id="bench-start" type="button" aria-controls="bench-body" aria-expanded="false">Take your seat →</button>
+</div>
+<div id="bench-body" hidden>
+<div id="bench-ballot">
+<div class="bench-tools"><span id="bench-step"></span><button type="button" lang="fr" id="bench-language">Question en français</button></div>
+<div id="bench-track" aria-hidden="true"></div>
+<div id="bench-motion">
+<p class="eyebrow" id="bench-stamp"></p>
+<h3 id="bench-question" tabindex="-1"></h3>
+<p id="bench-detail"></p>
+<div id="bench-actions"></div>
+<div id="bench-sources"></div>
+</div>
+</div>
+<div id="bench-review" hidden>
+<h3 tabindex="-1" id="bench-review-title">Your votes and the House record</h3>
+<p>The caucus and riding in each result come from that day’s roll call. Your choices never change the totals.</p>
+<div class="controls">
+<label>Find an MP or riding<input type="search" autocomplete="off" id="bench-search" placeholder="e.g. Halifax or Miedema"></label>
+<label>Compare with<select id="bench-member" autocomplete="off"></select></label>
+</div>
+<div class="bench-tools"><a target="_blank" rel="noopener noreferrer" href="https://coolcode.ca/civiclookup/">Find your MP in Civic Lookup →</a><button type="button" id="bench-restart">Start over</button></div>
+<p role="status" id="bench-score"></p>
+<div id="bench-results"></div>
+</div>
+<small class="bench-foot">Your choices stay in this tab and out of the link. Reload to clear them.</small>
+</div>
+</section>
 <section class="lookup" aria-labelledby="lookup-title"><h2 id="lookup-title">Look up a recorded vote</h2>
 <p>Search the whole House, choose an MP or <a id="compare-example" href="#mp=105811&amp;compare=122428&amp;q=C-5&amp;session=45-1">compare Van Popta and Miedema on C-5</a>.</p>
 <p class="jump">Try <a href="./results/tako-van-popta-votes/" data-mp="105811">Tako Van Popta</a> · <a href="./results/halifax-west-mp-votes/" data-mp="109915">Lena Metlege Diab</a> · <a href="./results/#members">Browse MPs by riding</a></p>

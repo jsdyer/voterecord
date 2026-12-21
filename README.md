@@ -5,6 +5,7 @@ Search the [Canadian House of Commons voting record on CoolCode](https://coolcod
 <!-- coolcode:guide -->
 Compare **Tako Van Popta** and **Shannon Miedema** on C-5 in session 45-1. Choose **Disagreements** to see three report-stage amendments. They both voted Yea on each part at third reading. The bill code selects 13 divisions. Include the two related procedural votes to see how the count changes. Agreement requires a Yea or Nay from each MP. Pairings and missing entries are separate and cannot establish attendance. Open the roll call to search by riding or caucus, check recent tagged remarks in Hansard Lines or switch to one MP for their Member Ledger expense link.
 Open **Candidates, turnout and census** below a matched MP for the riding’s April 2025 result. Compare elections on the same map in Ballot History. When two MPs appear in a riding, choose a person before reading the votes.
+Try **You be the MP** in English or French. Answer or skip five motions before seeing party labels. Compare the C-5 amendment about who chairs a review committee with the separate third-reading votes. Your choices stay in this tab.
 <!-- /coolcode:guide -->
 
 ## Records and interpretation
@@ -14,6 +15,14 @@ Civic Lookup links by official person ID (`#mp=122428&q=C-5`) or by a 2025 distr
 The [House open-data catalogue](https://www.ourcommons.ca/en/open-data) links the [official votes](https://www.ourcommons.ca/members/en/votes). The collector reads the session index at `/members/en/votes/xml?parlSession=45-1` and the participant lists at `/members/en/votes/45/1/{division}/xml` on www.ourcommons.ca. All saved yea, nay and paired counts must agree with the House tally. The roll calls retain the official person ID and each participating member’s riding, province or territory and caucus as listed on that division.
 
 Initial coverage includes the complete first session of the 45th Parliament through the latest captured vote. Routine refreshes add subsequent divisions as the House publishes them. Someone without an entry may not have held a seat on the vote date. The records cannot establish attendance, abstention or a member’s reasons. Voice votes do not supply a roll call. See the [Speaker’s reproduction terms](https://www.ourcommons.ca/en/important-notices).
+
+## You be the MP
+
+[Take your seat](https://coolcode.ca/voterecord/#you-be-the-mp) and choose **Yea**, **Nay** or **Skip** for each motion. The English and French questions are unofficial paraphrases. The original documents linked beside them can reveal outcomes. The comparison starts with the MP selected in search or, by default, Tako Van Popta. You can change that selection without redoing the questions. **Start over** or reload to clear your answers. They stay in memory, outside the address, browser storage and source links.
+
+The five questions come from session 45-1. Compare the [committee request for an inquiry](https://www.ourcommons.ca/DocumentViewer/en/45-1/PACP/report-8) with [division 94](https://www.ourcommons.ca/members/en/votes/45/1/94) and the [Speaker’s deciding vote in the Journals](https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-100/journals). [Division 50](https://www.ourcommons.ca/members/en/votes/45/1/50) covered overall budget policy. The [Budget 2025 overview](https://budget.canada.ca/2025/report-rapport/overview-apercu-en.html) gives the projections at that time.
+
+The [June 20 Journals](https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-20/journals) give the exact wording of motion 5 on the parliamentary review committee chair (division 25). An MP could favour that amendment but oppose either part of [Bill C-5 at third reading](https://www.parl.ca/DocumentViewer/en/45-1/bill/C-5/third-reading). The House voted on part 1 with the short title (division 33) and part 2 with the schedule (division 34). Only unpaired Yea or Nay decisions on both sides count. The exercise does not measure agreement with a party or represent all parliamentary business.
 
 ## Compare two MPs
 
@@ -26,6 +35,8 @@ Each row reads both MPs from the same session and division. A joint vote require
 A bill number alone matches the official bill field. The optional title matches add other motions mentioning that exact code in the selected session or sessions. A longer phrase searches the motion, bill, date, session and division number. The 45-1 C-5 example has seven joint Yeas, three joint Nays and three disagreements (divisions [24](https://www.ourcommons.ca/members/en/votes/45/1/24), [25](https://www.ourcommons.ca/members/en/votes/45/1/25) and [29](https://www.ourcommons.ca/members/en/votes/45/1/29)). Adding the two votes on proceedings, 11 and 12, changes agreement from 10 of 13 to 12 of 15.
 
 ## Expand or customize
+
+To change the exercise, edit the questions in `web/bench-model.mjs`. Check both languages against the House motion and linked primary documents, including the Journals for divided questions. Set the division number and date within the configured session, keep outcomes out of prompts, and update the fixtures and browser sequence. A missing division or mismatched date hides the exercise while preserving the ordinary search. Run the checks and build below before publishing.
 
 Edit `config/coverage.json` to append an official session such as `44-1`; retain earlier sessions. Increase `recheck_recent` to reread a larger correction window, or set it above the number of divisions in a session for a full recheck. The collector also refetches changed division headers and all new divisions. It validates each roll call before replacing saved data and fails if a previously saved division goes missing from an index. Git history retains earlier captures. Visitors can search the entire snapshot without editing configuration.
 

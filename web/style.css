@@ -122,3 +122,51 @@ article h3{font-size:1.38rem;line-height:1.3}
 .riding-links h2,.riding-links p{margin:0 0 .5rem}
 .riding-links ul{padding:0;margin:0;list-style:none}
 .riding-links li{padding:.36rem 0}
+
+/* You be the MP */
+#you-be-the-mp{padding:0;margin-bottom:1.1rem;background:#fffefa;border-radius:.35rem;overflow-wrap:anywhere;scroll-margin-top:.5rem}
+.bench-bar,.bench-tools,.bench-links{display:flex;align-items:center;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap}
+.bench-bar{background:var(--green);color:#fffefa;padding:.8rem 1.25rem;border-radius:.35rem;border-left:.35rem solid #e8b257}
+.bench-bar h2{color:inherit;font-size:1.7rem;margin:0}
+.bench-bar p{margin:.16rem 0 0;color:#d7e9df;font-size:.94rem}
+#you-be-the-mp button{font-weight:650;min-height:2.75rem}
+#bench-start{background:#ffda8b;color:#103c35;border-color:#ffda8b}
+#bench-start:hover{background:#ffedc6}
+#bench-start:focus-visible{outline-color:white}
+#bench-body{border:1px solid var(--line);padding:clamp(.8rem,3vw,1.65rem);border-top:0}
+#bench-track{display:flex;gap:.34rem;margin:.4rem 0 1.2rem}
+#bench-track span{flex:auto;height:.28rem;background:#dce4dd}
+#bench-track .filled{background:#b5792d}
+#bench-step{font-variant-numeric:tabular-nums;font-weight:700;color:var(--green)}
+#bench-body h3{font-size:clamp(1.45rem,3.3vw,2.15rem);margin:.5rem 0;line-height:1.2;max-width:43ch}
+#bench-body h3:focus-visible{outline:0;box-shadow:-.25rem 0 #b5792d;padding-left:.5rem}
+#bench-detail{max-width:70ch;margin:.75rem 0 1.15rem}
+#bench-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;margin-bottom:.8rem}
+#bench-actions button{padding:.55rem 1.6rem}
+#bench-actions .bench-yea{background:#125e50;border-color:#125e50;color:white}
+#bench-actions .bench-nay{background:#8d401f;border-color:#8d401f;color:white}
+#bench-actions button:hover,#bench-language:hover{text-decoration:underline;text-underline-offset:.22em}
+#bench-actions .back,#bench-language{margin-left:auto;background:transparent;border:0;padding:.3rem;color:var(--green);text-decoration:underline;text-underline-offset:.22em}
+.bench-links{justify-content:flex-start;font-size:.95rem}
+#bench-sources small,.bench-foot{display:block;color:#46584f}
+.bench-foot{border-top:1px solid var(--line);margin-top:.85rem;padding-top:.7rem}
+#bench-review .bench-tools{margin:.7rem 0}
+#bench-score{background:var(--green);color:white;padding:.9rem 1rem;font-weight:650;font-size:1.12rem}
+#bench-results h4{font:500 1.46rem/1.25 Georgia,serif;color:var(--green);margin:.25rem 0}
+#bench-results article{margin-bottom:1rem}
+#bench-results .side-by-side{margin:.6rem 0 0}
+.bench-party{margin:.5rem 0 1rem;color:#46584f;font-size:.9rem}
+.bench-recap{margin:.35rem 0}
+@media(max-width:620px){
+  .bench-bar{padding:.65rem .8rem;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.3rem}
+  .bench-bar h2{font-size:1.32rem}
+  .bench-bar p{font-size:.85rem;line-height:1.35}
+  #you-be-the-mp button{font-size:.93rem}
+  #bench-start{max-width:7rem;padding:.25rem .6rem}
+  #bench-actions{gap:.4rem}
+  #bench-actions button{padding:.5rem .84rem}
+  #bench-actions .back{padding:.3rem 0}
+  #bench-results article{padding:.8rem}
+  #bench-track{margin-bottom:.9rem}
+  #bench-body .eyebrow{font-size:.74rem;letter-spacing:.025em}
+}
